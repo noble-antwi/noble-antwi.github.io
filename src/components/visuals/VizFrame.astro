@@ -3,7 +3,9 @@
    animates with SMIL; the script below pauses it while it is off screen,
    and for visitors who ask for less motion it hides what travels and holds
    the picture still at stillAt seconds, a moment where everything is lit.
-   On a phone the panel keeps its width and scrolls sideways. */
+   On a phone the panel keeps its width and scrolls sideways; a visual that
+   narrates its steps passes them in the `narration` slot, and on a phone they
+   are shown above the picture, in step with it, where they can be read. */
 interface Props { label: string; caption: string; stillAt: number; width?: number }
 const { label, caption, stillAt, width = 1000 } = Astro.props;
 ---
@@ -13,6 +15,7 @@ const { label, caption, stillAt, width = 1000 } = Astro.props;
     <span><i></i>{label}</span>
     <button type="button" class="viz-ctl" data-viz-toggle aria-label="Pause the animation">Pause</button>
   </div>
+  <slot name="narration" />
   <div class="viz-scroll" tabindex="0" aria-label={`${label}, scrolls sideways on small screens`}>
     <div class="viz-stage" style={`min-width:${Math.round(width * 0.74)}px`}>
       <slot />
@@ -38,6 +41,15 @@ const { label, caption, stillAt, width = 1000 } = Astro.props;
   .viz-stage :global(.mv) { filter: drop-shadow(0 0 6px currentColor); }
   .viz figcaption { margin: 0; padding: 0.75rem 1rem 0.9rem; border-top: 1px solid #1e293b; font-size: 0.86rem; line-height: 1.55; color: #cbd5e1; }
   .viz-hint { display: none; }
+  /* the narration: hidden on wide screens, where the picture carries its own captions */
+  .viz :global(.viz-steps) { display: none; list-style: none; margin: 0; padding: 0.8rem 1rem 0.9rem; border-bottom: 1px solid #1e293b; min-height: 5.6rem; }
+  .viz :global(.viz-steps li) { display: none; }
+  .viz :global(.viz-steps li.is-on) { display: block; animation: viz-step-in 0.25s ease; }
+  .viz :global(.viz-steps b) { display: block; font: 600 0.62rem var(--font-mono); letter-spacing: 0.14em; color: #2dd4bf; margin-bottom: 0.3rem; }
+  .viz :global(.viz-steps strong) { display: block; font-size: 0.92rem; line-height: 1.4; color: #f1f5f9; font-weight: 700; }
+  .viz :global(.viz-steps span) { display: block; margin-top: 0.3rem; font-size: 0.78rem; line-height: 1.5; color: #94a3b8; }
+  @keyframes viz-step-in { from { opacity: 0; transform: translateY(4px); } }
+  @media (max-width: 760px) { .viz :global(.viz-steps) { display: block; } .viz-stage :global(.cap) { display: none; } }
   @media (min-width: 761px) { .viz-scroll { overflow: visible; } .viz-stage { min-width: 0 !important; } }
   @media (max-width: 760px) {
     .viz-hint { display: block; margin: 0; padding: 0.45rem 1rem; font: 0.7rem var(--font-mono); color: #2dd4bf; border-top: 1px solid #1e293b; }
@@ -61,9 +73,25 @@ const { label, caption, stillAt, width = 1000 } = Astro.props;
     let seen = false;
     const sync = () => {
       if (visible && !held) svg.unpauseAnimations(); else svg.pauseAnimations();
+      cancelAnimationFrame(raf); if (visible && !held) loop(); else narrate();
       if (btn) { btn.textContent = held ? 'Play' : 'Pause'; btn.setAttribute('aria-label', held ? 'Play the animation' : 'Pause the animation'); }
     };
-    if (still) { svg.pauseAnimations(); svg.setCurrentTime(Number(fig.dataset.stillAt) || 0); return; }
+    /* on a phone the picture drops its own caption strip (the narration above replaces it) */
+    const phone = matchMedia('(max-width: 760px)');
+    const wide = svg.getAttribute('viewBox'), narrow = svg.dataset.phoneViewbox;
+    const fitBox = () => { if (narrow) svg.setAttribute('viewBox', phone.matches ? narrow : wide!); };
+    fitBox(); phone.addEventListener('change', fitBox);
+    /* the narration follows the animation's own clock */
+    const steps = Array.from(fig.querySelectorAll<HTMLElement>('[data-viz-steps] li'));
+    const dur = Number(fig.querySelector<HTMLElement>('[data-viz-steps]')?.dataset.dur) || 0;
+    const narrate = () => {
+      if (!steps.length || !dur) return;
+      const f = (svg.getCurrentTime() % dur) / dur;
+      steps.forEach((li) => li.classList.toggle('is-on', f >= Number(li.dataset.s) && f < Number(li.dataset.e)));
+    };
+    let raf = 0;
+    const loop = () => { narrate(); raf = requestAnimationFrame(loop); };
+    if (still) { svg.pauseAnimations(); svg.setCurrentTime(Number(fig.dataset.stillAt) || 0); narrate(); return; }
     svg.pauseAnimations();
     btn?.addEventListener('click', () => { held = !held; sync(); });
     new IntersectionObserver((es) => {
