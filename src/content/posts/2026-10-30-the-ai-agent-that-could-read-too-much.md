@@ -5,6 +5,7 @@ category: lab-notes
 tags: [ai-agents, agent-identity, active-directory, ldaps, least-privilege, wazuh]
 description: "I gave an AI agent its own Active Directory account so it could tell which machine an alert came from. Before it read a single attribute, I found that an account with no groups and no grants can already map who holds power in the domain. A dedicated identity, verified LDAPS and an allow-list in the tool turned that into an agent whose reach is provably narrow."
 read_time: 7
+replay: agent-boundary
 ---
 
 The account was brand new. It belonged to no groups beyond the one every user gets, it had been granted nothing, and it was signed in to the domain controller over an encrypted channel I had just finished building. I asked it to read the domain's built-in Administrator account, and it did: where the account lives in the directory, when it last signed in, and every group it belongs to.
