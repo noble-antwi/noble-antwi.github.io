@@ -42,6 +42,7 @@ export const CATEGORY_LABELS: Record<string, string> = {
   'cloud-security': 'Cloud security',
   til: 'Today I learned',
   'case-files': 'Case files',
+  perspective: 'Perspective',
 };
 
 export function categoryLabel(cat: string): string {
