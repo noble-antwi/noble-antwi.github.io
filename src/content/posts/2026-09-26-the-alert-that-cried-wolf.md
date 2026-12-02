@@ -5,6 +5,7 @@ category: lab-notes
 tags: [wazuh, sysmon, detection-engineering, siem, powershell, false-positive, greenbone, homelab]
 description: "A Wazuh rule fired at its highest severity, several times an hour, on every Windows machine in my lab. It was PowerShell checking its own execution policy. How I tuned it without opening a hole in the loudest rule I have, the two silent failures on the way, the scanner that needed the opposite shape, and why silencing an alert meant switching on a record of every event."
 read_time: 12
+replay: alert-tuning
 ---
 
 The highest severity Wazuh has is level 15. One of my rules was firing at it several times an hour, on every Windows machine in the lab, tagged with a MITRE technique that means an attacker is bringing tools onto the host.

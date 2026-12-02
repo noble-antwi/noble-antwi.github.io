@@ -1,0 +1,283 @@
+---
+/* The Alert That Cried Wolf: a level 15 false alarm, tuned in eight steps.
+   A caption at the top changes in time with each movement, in plain words
+   first and the technical fact second. Every rule number, level, address
+   and count is from the lab note and chapter 20 of the homelab runbooks.
+   One 28-second loop. */
+import VizFrame from './VizFrame.astro';
+import { travel, pulse, hold, C } from './viz';
+
+const DUR = '28s';
+const n = (x: number) => x.toFixed(3);
+const show = (s: number, e: number) => ({ values: '0;1;0', keyTimes: `0;${n(s)};${n(e)}` });
+const showToEnd = (s: number) => ({ values: '0;1', keyTimes: `0;${n(s)}` });
+/* fade in at s and stay to the end of the loop */
+const from = (s: number) => ({ values: '0;0;1;1', keyTimes: `0;${n(s)};${n(s + 0.02)};1` });
+/* shown until s, then switched off for the rest of the loop */
+const until = (s: number) => ({ values: '1;0', keyTimes: `0;${n(s)}` });
+
+const STEPS = [
+  { s: 0.0, e: 0.1, head: 'Before PowerShell runs a script, Windows writes a tiny test file, checks it, and deletes it.', fact: 'The file is always named __PSScriptPolicyTest_ plus random letters, .ps1. It happens on every machine, all day.' },
+  { s: 0.1, e: 0.2, head: 'The SIEM sees a script dropped in a temp folder and raises its loudest alarm.', fact: 'Rule 92213, level 15, the highest there is. MITRE T1105: an attacker bringing tools onto the machine.' },
+  { s: 0.2, e: 0.32, head: 'Several times an hour, on every machine. The loudest alarm turns into background noise.', fact: 'A level 15 alert that fires all day teaches you to stop reading level 15. Then the rule fails at its only job.' },
+  { s: 0.32, e: 0.44, head: 'The fix: a quiet exception with two conditions, not one. The loud rule stays on.', fact: 'Exception 100010 only runs after rule 92213 has matched. On the file name alone, it would be a hole in the loudest rule.' },
+  { s: 0.44, e: 0.55, head: 'The real test file now matches both conditions, and passes quietly.', fact: 'Level 0: matched, and no alert. Tested against a real event in wazuh-logtest, not by reasoning about it.' },
+  { s: 0.55, e: 0.67, head: 'A look-alike file with the same name, written by any other program, still raises the alarm.', fact: 'Any other file in that folder alerts at level 15 too. The exception covers one exact case and nothing else.' },
+  { s: 0.67, e: 0.82, head: 'The scanner gets the same idea: quiet only when it comes from its own machine.', fact: "One scan raised 2,051 'pass-the-hash' alerts. Now svc-greenbone is silent from SCAN01 and alerts at level 12 from anywhere else." },
+  { s: 0.82, e: 1.0, head: 'Silencing an alert must not erase the evidence. Every event now goes into an archive.', fact: 'Before, only about 5% of what the SIEM saw was written down. Last false alarm 11:42, fix in at 11:56, nothing since.' },
+];
+
+const P = {
+  dcRule: 'M214 147 C 252 147 252 151 290 151',
+  admRule: 'M214 213 C 252 213 252 151 290 151',
+  wksRule: 'M214 279 C 252 279 252 151 290 151',
+  ruleAlert: 'M680 151 C 718 151 718 176 756 176',
+  wksExc: 'M214 279 C 252 279 252 262 290 262',
+  excQuiet: 'M680 262 L 690 262',
+  excAlert: 'M680 280 C 720 280 718 182 756 182',
+  scanScan: 'M214 430 C 252 430 252 400 290 400',
+  scanQuiet: 'M680 400 L 690 400',
+  admScan: 'M214 213 C 256 213 250 432 290 432',
+  scanAlert: 'M680 432 C 724 432 718 204 756 204',
+  arch: 'M690 470 C 722 470 724 420 756 420',
+};
+
+/* a probe from every machine during the noisy step */
+const noisy = [
+  ['dcRule', 0.205], ['wksRule', 0.225], ['admRule', 0.245], ['dcRule', 0.265], ['wksRule', 0.285], ['admRule', 0.3],
+] as const;
+const dots = [
+  { p: 'wksRule', s: 0.02, e: 0.08, c: C.gold },
+  { p: 'ruleAlert', s: 0.12, e: 0.17, c: C.red },
+  ...noisy.map(([p, s]) => ({ p, s, e: s + 0.035, c: C.gold })),
+  ...noisy.map(([, s]) => ({ p: 'ruleAlert', s: s + 0.035, e: s + 0.06, c: C.red })),
+  { p: 'wksExc', s: 0.45, e: 0.5, c: C.gold },
+  { p: 'excQuiet', s: 0.51, e: 0.53, c: C.green },
+  { p: 'wksExc', s: 0.56, e: 0.61, c: C.red },
+  { p: 'excAlert', s: 0.625, e: 0.66, c: C.red },
+  { p: 'scanScan', s: 0.69, e: 0.73, c: C.blue },
+  { p: 'scanQuiet', s: 0.73, e: 0.755, c: C.green },
+  { p: 'admScan', s: 0.75, e: 0.785, c: C.red },
+  { p: 'scanAlert', s: 0.785, e: 0.815, c: C.red },
+  { p: 'dcRule', s: 0.84, e: 0.87, c: C.teal },
+  { p: 'wksRule', s: 0.86, e: 0.89, c: C.teal },
+  { p: 'scanScan', s: 0.88, e: 0.91, c: C.teal },
+  { p: 'arch', s: 0.87, e: 0.9, c: C.teal },
+  { p: 'arch', s: 0.89, e: 0.92, c: C.teal },
+  { p: 'arch', s: 0.91, e: 0.94, c: C.teal },
+  { p: 'arch', s: 0.93, e: 0.96, c: C.teal },
+];
+
+/* alert chips piling up in the Alerts box: the first false alarm, then the noise */
+const chipTimes = [0.17, 0.24, 0.26, 0.28, 0.3, 0.32];
+const glows = [
+  { x: 36, y: 252, w: 178, h: 54, s: 0.0, e: 0.1, c: C.gold },
+  { x: 290, y: 120, w: 390, h: 62, s: 0.1, e: 0.2, c: C.red },
+  { x: 756, y: 120, w: 208, h: 190, s: 0.2, e: 0.32, c: C.red },
+  { x: 290, y: 200, w: 390, h: 112, s: 0.33, e: 0.44, c: C.green },
+  { x: 290, y: 120, w: 390, h: 62, s: 0.34, e: 0.43, c: C.teal },
+  { x: 290, y: 200, w: 390, h: 112, s: 0.47, e: 0.55, c: C.green },
+  { x: 290, y: 200, w: 390, h: 112, s: 0.58, e: 0.67, c: C.red },
+  { x: 36, y: 400, w: 178, h: 60, s: 0.67, e: 0.74, c: C.blue },
+  { x: 290, y: 336, w: 390, h: 116, s: 0.69, e: 0.81, c: C.blue },
+  { x: 756, y: 330, w: 208, h: 150, s: 0.83, e: 0.99, c: C.teal },
+];
+const zone = (x: number, y: number, w: number, h: number, c: string) => ({ x, y, width: w, height: h, rx: 14, fill: 'none', stroke: c, 'stroke-dasharray': '4 6', 'stroke-opacity': 0.55 });
+const card = { fill: C.panel, stroke: C.edge, rx: 10 };
+const MACHINES = [['DC01', 'domain controller'], ['ADM01', 'admin workstation'], ['WKS01', 'user workstation']];
+---
+
+<VizFrame stillAt={22.4} label="The alert that cried wolf · tuned in eight steps" caption="Silence one exact case, never a single detail, and keep the event on the record. Rule 92213 is never switched off: the exception only applies after it has matched.">
+  <ol slot="narration" class="viz-steps" data-viz-steps data-dur="28" aria-live="polite">
+    {STEPS.map((st, i) => <li data-s={n(st.s)} data-e={n(st.e)}><b>STEP {i + 1} OF 8</b><strong>{st.head}</strong><span>{st.fact}</span></li>)}
+  </ol>
+  <svg viewBox="0 34 1000 472" data-phone-viewbox="0 92 1000 414" role="img" aria-labelledby="at-t at-d">
+    <title id="at-t">How a level 15 false alarm was tuned without opening a blind spot, in eight steps</title>
+    <desc id="at-d">Three zones. On the left, the Windows machines DC01, ADM01 and WKS01, each running Sysmon and a Wazuh agent, and SCAN01, the vulnerability scanner. In the middle, SIEM01, the Wazuh manager, with rule 92213 at level 15, the exception 100010 that needs two conditions, and the scanner rules 100020 and 100021. On the right, the alerts a human reads, and the archive that keeps every event. A caption at the top names each of the eight steps as it happens.</desc>
+    <defs>
+      {Object.entries(P).map(([k, d]) => <path id={`at-${k}`} d={d} />)}
+    </defs>
+
+    <!-- the caption strip: one step at a time -->
+    <rect class="cap" x="20" y="40" width="960" height="50" rx="10" fill={C.panel} stroke={C.edge} />
+    {STEPS.map((st, i) => { const a = i === STEPS.length - 1 ? showToEnd(st.s) : show(st.s, st.e); return (
+      <g class="cap" opacity="0">
+        <animate attributeName="opacity" dur={DUR} repeatCount="indefinite" calcMode="discrete" values={a.values} keyTimes={a.keyTimes} />
+        <rect x="32" y="52" width="92" height="26" rx="13" fill={C.teal} />
+        <text x="78" y="69.5" text-anchor="middle" class="vm" font-size="10.5" font-weight="700" letter-spacing="0.8" fill="#0b1220">STEP {i + 1} OF 8</text>
+        <text x="138" y="63" font-size="14.5" font-weight="700">{st.head}</text>
+        <text x="138" y="81" class="dim" font-size="11.5">{st.fact}</text>
+      </g>
+    ); })}
+
+    <!-- zones -->
+    <rect {...zone(20, 104, 210, 396, C.blue)} />
+    <text x="36" y="100" class="vm" font-size="10.5" letter-spacing="1.4" fill={C.blue}>THE WINDOWS MACHINES</text>
+    <rect {...zone(270, 104, 430, 396, C.dim)} />
+    <text x="286" y="100" class="vm" font-size="10.5" letter-spacing="1.4" fill={C.dim}>SIEM01 · THE WAZUH MANAGER</text>
+    <rect {...zone(740, 104, 240, 396, C.teal)} />
+    <text x="756" y="100" class="vm" font-size="10.5" letter-spacing="1.4" fill={C.teal}>WHAT IS KEPT</text>
+
+    <!-- faint wires -->
+    {Object.entries(P).map(([k]) => {
+      /* the scanner and archive wires only appear with what they lead to */
+      const late = k === 'arch' ? 0.82 : ['scanScan', 'scanQuiet', 'admScan', 'scanAlert'].includes(k) ? 0.67 : 0;
+      if (!late) return <use href={`#at-${k}`} fill="none" stroke={C.faint} stroke-width="1.5" />;
+      const a = from(late);
+      return (
+        <use href={`#at-${k}`} fill="none" stroke={C.faint} stroke-width="1.5" opacity="0">
+          <animate attributeName="opacity" dur={DUR} repeatCount="indefinite" values={a.values} keyTimes={a.keyTimes} />
+        </use>
+      );
+    })}
+
+    <!-- machines -->
+    {MACHINES.map(([name, role], i) => (
+      <g>
+        <rect x="36" y={120 + i * 66} width="178" height="54" {...card} />
+        <text x="50" y={142 + i * 66} font-size="14" font-weight="700">{name} <tspan class="dim" font-weight="400" font-size="10.5">· {role}</tspan></text>
+        <text x="50" y={161 + i * 66} class="vm dim" font-size="9.5">Sysmon · Wazuh agent</text>
+      </g>
+    ))}
+    <!-- what WKS01 writes: the probe, then the look-alike -->
+    {(() => { const a = hold(0.0, 0.5); return (
+      <g opacity="0"><animate attributeName="opacity" dur={DUR} repeatCount="indefinite" values={a.values} keyTimes={a.keyTimes} />
+        <text x="36" y="326" class="vm" font-size="9.5" fill={C.gold}>__PSScriptPolicyTest_*.ps1</text>
+        <text x="36" y="341" class="dim" font-size="10.5">written by powershell.exe</text>
+        <text x="36" y="356" class="dim" font-size="10.5">then deleted in milliseconds</text>
+      </g>
+    ); })()}
+    {(() => { const a = hold(0.55, 0.67); return (
+      <g opacity="0"><animate attributeName="opacity" dur={DUR} repeatCount="indefinite" values={a.values} keyTimes={a.keyTimes} />
+        <text x="36" y="326" class="vm" font-size="9.5" fill={C.red}>__PSScriptPolicyTest_*.ps1</text>
+        <text x="36" y="341" class="dim" font-size="10.5">same name, written by</text>
+        <text x="36" y="356" font-size="10.5" fill={C.red}>a different program</text>
+      </g>
+    ); })()}
+    <rect x="36" y="400" width="178" height="60" {...card} stroke={C.blue} stroke-opacity="0.5" />
+    <text x="50" y="422" font-size="14" font-weight="700">SCAN01 <tspan class="dim" font-weight="400" font-size="10.5">· the scanner</tspan></text>
+    <text x="50" y="440" class="vm dim" font-size="9.5">signs in as svc-greenbone</text>
+    <text x="50" y="453" class="vm dim" font-size="9.5">192.168.20.3</text>
+    {(() => { const a = hold(0.67, 0.8); return (
+      <g opacity="0"><animate attributeName="opacity" dur={DUR} repeatCount="indefinite" values={a.values} keyTimes={a.keyTimes} />
+        <text x="36" y="480" font-size="10.5" fill={C.red}>before: 2,051 alerts from one scan</text>
+      </g>
+    ); })()}
+
+    <!-- the loud rule, never switched off -->
+    <rect x="290" y="120" width="390" height="62" {...card} stroke={C.red} stroke-opacity="0.55" />
+    <text x="306" y="142" font-size="14" font-weight="700">Rule 92213 <tspan font-size="11" fill={C.red} class="vm">· LEVEL 15</tspan></text>
+    <text x="306" y="160" class="dim" font-size="11">a program dropped in a folder malware likes to use</text>
+    <text x="306" y="175" class="vm dim" font-size="9.5">built in · MITRE T1105 · stays switched on</text>
+
+    <!-- the exception: two conditions, not one -->
+    {(() => { const a = from(0.32); return (
+      <g opacity="0"><animate attributeName="opacity" dur={DUR} repeatCount="indefinite" values={a.values} keyTimes={a.keyTimes} />
+        <rect x="290" y="200" width="390" height="112" {...card} stroke={C.green} stroke-opacity="0.5" />
+        <text x="306" y="222" font-size="14" font-weight="700">Exception 100010 <tspan font-size="11" fill={C.green} class="vm">· LEVEL 0, QUIET</tspan></text>
+        <text x="306" y="238" class="vm dim" font-size="9.5">runs only after rule 92213 matched · both must be true</text>
+        <rect x="306" y="250" width="22" height="22" rx="5" fill="none" stroke={C.edge} />
+        <text x="338" y="266" font-size="12">the name matches the test file exactly</text>
+        <rect x="306" y="280" width="22" height="22" rx="5" fill="none" stroke={C.edge} />
+        <text x="338" y="296" font-size="12"><tspan font-weight="700">AND</tspan> powershell.exe wrote it</text>
+      </g>
+    ); })()}
+    {[
+      { y: 250, ok: true, s: 0.5, e: 0.525 },
+      { y: 280, ok: true, s: 0.51, e: 0.525 },
+      { y: 250, ok: true, s: 0.61, e: 0.67 },
+      { y: 280, ok: false, s: 0.62, e: 0.67 },
+    ].map((m) => { const a = hold(m.s, m.e); return (
+      <g opacity="0"><animate attributeName="opacity" dur={DUR} repeatCount="indefinite" values={a.values} keyTimes={a.keyTimes} />
+        <rect x="306" y={m.y} width="22" height="22" rx="5" fill={m.ok ? C.green : C.red} />
+        <text x="317" y={m.y + 16} text-anchor="middle" font-size="14" font-weight="800" fill="#0b1220">{m.ok ? '✓' : '✗'}</text>
+      </g>
+    ); })}
+
+    <!-- the scanner rules -->
+    {(() => { const a = from(0.67); return (
+      <g opacity="0"><animate attributeName="opacity" dur={DUR} repeatCount="indefinite" values={a.values} keyTimes={a.keyTimes} />
+        <rect x="290" y="336" width="390" height="116" {...card} stroke={C.blue} stroke-opacity="0.5" />
+        <text x="306" y="358" font-size="14" font-weight="700">Scanner rules <tspan class="vm dim" font-weight="400" font-size="10">· 100020, then 100021</tspan></text>
+        <text x="306" y="374" class="vm dim" font-size="9.5">for svc-greenbone signing in · first match wins</text>
+        <rect x="300" y="386" width="370" height="28" rx="7" fill="none" stroke={C.edge} />
+        <text x="312" y="404" font-size="11.5">from SCAN01 (192.168.20.3)</text>
+        <text x="660" y="404" text-anchor="end" class="vm" font-size="10" fill={C.green}>LEVEL 0 · QUIET</text>
+        <rect x="300" y="418" width="370" height="28" rx="7" fill="none" stroke={C.edge} />
+        <text x="312" y="436" font-size="11.5">from anywhere else</text>
+        <text x="660" y="436" text-anchor="end" class="vm" font-size="10" fill={C.red}>LEVEL 12 · ALERT</text>
+      </g>
+    ); })()}
+
+    <!-- quiet badges where a matched event ends without an alert -->
+    {[{ y: 262, s: 0.52, e: 0.555 }, { y: 400, s: 0.735, e: 0.78 }].map((q) => { const a = pulse(q.s, q.e); return (
+      <g opacity="0"><animate attributeName="opacity" dur={DUR} repeatCount="indefinite" values={a.values} keyTimes={a.keyTimes} />
+        <rect x="696" y={q.y - 11} width="50" height="22" rx="11" fill={C.green} />
+        <text x="721" y={q.y + 4} text-anchor="middle" class="vm" font-size="10" font-weight="700" fill="#0b1220">quiet</text>
+      </g>
+    ); })}
+
+    <!-- alerts: what a human reads -->
+    <rect x="756" y="120" width="208" height="190" {...card} />
+    <text x="772" y="142" font-size="14" font-weight="700">Alerts</text>
+    <text x="772" y="158" class="dim" font-size="10.5">what a human reads</text>
+    {chipTimes.map((s, i) => { const a = hold(s, 0.42); return (
+      <g opacity="0"><animate attributeName="opacity" dur={DUR} repeatCount="indefinite" values={a.values} keyTimes={a.keyTimes} />
+        <rect x="772" y={168 + i * 22} width="176" height="18" rx="5" fill="#2a1215" stroke={C.red} stroke-opacity="0.7" />
+        <text x="780" y={181 + i * 22} class="vm" font-size="9.5" fill={C.red}>LEVEL 15 · 92213 · {['WKS01', 'DC01', 'WKS01', 'ADM01', 'DC01', 'WKS01'][i]}</text>
+      </g>
+    ); })}
+    {[
+      { s: 0.66, e: 0.99, t: 'LEVEL 15 · the look-alike' },
+      { s: 0.815, e: 0.99, t: 'LEVEL 12 · scanner, elsewhere' },
+    ].map((c, i) => { const a = hold(c.s, c.e); return (
+      <g opacity="0"><animate attributeName="opacity" dur={DUR} repeatCount="indefinite" values={a.values} keyTimes={a.keyTimes} />
+        <rect x="772" y={168 + i * 22} width="176" height="18" rx="5" fill="#2a1215" stroke={C.red} stroke-opacity="0.7" />
+        <text x="780" y={181 + i * 22} class="vm" font-size="9.5" fill={C.red}>{c.t}</text>
+      </g>
+    ); })}
+    {(() => { const a = hold(0.44, 0.99); return (
+      <g opacity="0"><animate attributeName="opacity" dur={DUR} repeatCount="indefinite" values={a.values} keyTimes={a.keyTimes} />
+        <text x="772" y="298" class="dim" font-size="10">only alerts that mean something</text>
+      </g>
+    ); })()}
+
+    <!-- the archive: off, then every event kept -->
+    <rect x="756" y="330" width="208" height="150" {...card} />
+    <text x="772" y="352" font-size="14" font-weight="700">Archive</text>
+    <text x="772" y="368" class="dim" font-size="10.5">every event, whatever the rules say</text>
+    {(() => { const a = until(0.83); return (
+      <g><animate attributeName="opacity" dur={DUR} repeatCount="indefinite" calcMode="discrete" values={a.values} keyTimes={a.keyTimes} />
+        <rect x="772" y="380" width="64" height="22" rx="11" fill="#2a1215" stroke={C.red} stroke-opacity="0.7" />
+        <text x="804" y="395" text-anchor="middle" class="vm" font-size="10" font-weight="700" fill={C.red}>OFF</text>
+        <text x="772" y="424" class="dim" font-size="10.5">a quiet rule erased the event</text>
+        <text x="772" y="440" class="dim" font-size="10.5">along with the alert</text>
+        <text x="772" y="464" class="vm" font-size="9.5" fill={C.red}>about 5% written down</text>
+      </g>
+    ); })()}
+    {(() => { const a = from(0.83); return (
+      <g opacity="0"><animate attributeName="opacity" dur={DUR} repeatCount="indefinite" values={a.values} keyTimes={a.keyTimes} />
+        <rect x="772" y="380" width="64" height="22" rx="11" fill={C.teal} />
+        <text x="804" y="395" text-anchor="middle" class="vm" font-size="10" font-weight="700" fill="#0b1220">ON</text>
+        <text x="772" y="446" class="dim" font-size="10.5">quiet or loud, it stays</text>
+        <text x="772" y="462" class="dim" font-size="10.5">on the record</text>
+      </g>
+    ); })()}
+
+    <!-- glows -->
+    {glows.map((g) => { const a = pulse(g.s, g.e); return (
+      <rect x={g.x - 3} y={g.y - 3} width={g.w + 6} height={g.h + 6} rx="12" fill="none" stroke={g.c} stroke-width="2" opacity="0" style={`filter:drop-shadow(0 0 8px ${g.c})`}>
+        <animate attributeName="opacity" dur={DUR} repeatCount="indefinite" values={a.values} keyTimes={a.keyTimes} />
+      </rect>
+    ); })}
+    <!-- moving parts -->
+    {dots.map((d) => { const t = travel(d.s, d.e); return (
+      <circle class="mv" r="5.5" fill={d.c} style={`color:${d.c}`} opacity="0">
+        <animate attributeName="opacity" dur={DUR} repeatCount="indefinite" calcMode="discrete" values={t.shown.values} keyTimes={t.shown.keyTimes} />
+        <animateMotion dur={DUR} repeatCount="indefinite" calcMode="linear" keyPoints={t.keyPoints} keyTimes={t.keyTimes}>
+          <mpath href={`#at-${d.p}`} />
+        </animateMotion>
+      </circle>
+    ); })}
+  </svg>
+</VizFrame>
