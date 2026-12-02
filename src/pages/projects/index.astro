@@ -7,11 +7,12 @@ import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import { PROJECTS } from '../../data/projects';
 
-type Meta = { name: string; language: string | null; pushed_at: string; stargazers_count: number; html_url: string; private: boolean };
+type Meta = { name: string; language: string | null; pushed_at: string; stargazers_count: number; html_url: string; private: boolean; archived: boolean };
 let meta: Record<string, Meta> | null = null;
 try {
   const res = await fetch('https://api.github.com/users/noble-antwi/repos?per_page=100&type=owner', { signal: AbortSignal.timeout(8000) });
-  if (res.ok) meta = Object.fromEntries(((await res.json()) as Meta[]).filter((r) => !r.private).map((r) => [r.name, r]));
+  /* archived repositories never show: the page is what is being worked on, not the attic */
+  if (res.ok) meta = Object.fromEntries(((await res.json()) as Meta[]).filter((r) => !r.private && !r.archived).map((r) => [r.name, r]));
 } catch { /* offline build: the curated list stands on its own */ }
 
 const work = await getCollection('work');

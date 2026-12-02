@@ -42,8 +42,7 @@ export const PROJECTS: ProjectGroup[] = [
     colour: 'var(--c-cloud)',
     blurb: 'AZ-104 labs, each built by hand in the portal and then again as Bicep, with predictions written down first and something broken on purpose.',
     repos: [
-      { name: 'azure-labs', blurb: 'Twenty labs: governance and policy, storage tiers, networking, identity, backup, monitoring and a full environment from one template.' },
-      { name: 'azure', blurb: 'The first Azure notes, kept for the record.', earlier: true },
+      { name: 'az-104-labs', blurb: 'Twenty labs: governance and policy, storage tiers, networking, identity, backup, monitoring and a full environment from one template.' },
     ],
   },
   {
