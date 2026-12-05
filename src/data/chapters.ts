@@ -64,7 +64,7 @@ const REPO_HOMELAB: RepoLink = {
 const REPO_IAM: RepoLink = {
   name: I,
   role: 'The identity estate',
-  summary: 'The organisation profile, the phase guides for Active Directory, Okta and conditional access, and the scripts that built the directory.',
+  summary: 'The organisation profile, the rebuilt numbered chapters starting with Okta, the earlier phase guides for Active Directory, Okta and conditional access, and the scripts that built the directory.',
 };
 const REPO_WEB: RepoLink = {
   name: 'biirabank-web',
@@ -121,6 +121,27 @@ const CH_23: Chapter = {
   status: 'current',
 };
 
+const CH_24: Chapter = {
+  num: '24',
+  title: 'Okta single sign-on for the Wazuh dashboard',
+  summary: 'The SIEM trusting Okta over SAML: role mapping from Okta groups to read-only and administrator roles, the most privileged mapping changeable only with the admin certificate, a break-glass administrator kept, and an analyst proven end to end.',
+  repo: H,
+  path: 'docs/24-okta-sso-for-the-wazuh-dashboard.md',
+  pdf: true,
+  status: 'progress',
+};
+
+// The rebuilt IAM repo's own numbered chapters.
+const IAM_04: Chapter = {
+  num: '04',
+  title: 'Okta: Active Directory as the source, roles by rule, SAML',
+  summary: 'A new Okta org fed from AD by the agent with delegated authentication, a scoped pilot of eight personas, role groups filled by group rules on job title, and a SAML application that receives only its own roles.',
+  repo: I,
+  path: 'docs/04-okta-ad-sourced-roles-and-saml.md',
+  pdf: true,
+  status: 'progress',
+};
+
 export const CHAPTERS: Record<string, ChapterIndex> = {
   'enterprise-security-homelab': {
     intro: 'Every chapter written so far, in the order a reader would want them. Each one opens on GitHub, where the full runbook, its evidence and a PDF copy live.',
@@ -158,7 +179,7 @@ export const CHAPTERS: Record<string, ChapterIndex> = {
       },
       {
         title: 'Identity and the public edge',
-        items: [ADR_001, CH_17, CH_22, CH_23, CH_18],
+        items: [ADR_001, CH_17, CH_22, CH_23, CH_24, IAM_04, CH_18],
       },
       {
         title: 'Automation',
@@ -193,7 +214,7 @@ export const CHAPTERS: Record<string, ChapterIndex> = {
   },
 
   'enterprise-iam-lab': {
-    intro: 'Every guide written so far, phase by phase. Each one opens on GitHub. The rebuild chapters live in the network repository, because the forest runs on that network.',
+    intro: 'Every guide written so far. Each one opens on GitHub. The repository is being rewritten into numbered chapters; the forest and infrastructure chapters live in the network repository, because the forest runs on that network.',
     repos: [REPO_IAM, REPO_HOMELAB, REPO_WEB],
     groups: [
       {
@@ -205,8 +226,8 @@ export const CHAPTERS: Record<string, ChapterIndex> = {
       },
       {
         title: 'Version two: the rebuild',
-        note: 'The forest moved to corp.biirabank.com in September 2026. These chapters record why and how.',
-        items: [ADR_001, CH_17, CH_22, CH_23, CH_18],
+        note: 'The forest moved to corp.biirabank.com in September 2026 and Okta was rebuilt on it in December. These chapters record why and how.',
+        items: [IAM_04, CH_24, ADR_001, CH_17, CH_22, CH_23, CH_18],
       },
       {
         title: 'Phase 1 · Foundation',
