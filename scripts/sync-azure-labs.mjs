@@ -23,7 +23,8 @@ import path from 'node:path';
 const REPO = process.argv[2] ?? '../azure-labs';
 const GH = 'https://github.com/noble-antwi/az-104-labs';
 /* add a folder here when its lab is finished and its README is complete */
-const LABS = ['01-governance-tagging', '02-storage-tiers', '03-vm-deep-dive', '04-custom-rbac-role', '05-entra-users-groups'];
+const LABS = ['01-governance-tagging', '02-storage-tiers', '03-vm-deep-dive', '04-custom-rbac-role', '05-entra-users-groups',
+  '06-azure-files-share', '07-three-tier-vnet', '08-hub-spoke-bastion'];
 
 const CONTENT = 'src/content/azurelabs';
 const ASSETS = 'src/assets/work/azure-labs';
@@ -45,7 +46,9 @@ for (const folder of LABS) {
   if (!lead) throw new Error(`${folder}: the README does not open with its animated diagram`);
   const [, motionAlt, motion, figure, rawCaption] = lead;
   md = md.replace(lead[0], '');
-  const motionCaption = one(rawCaption).replace(/\s*Built by .*$/, '').replace(/[`*]/g, '');
+  const motionCaption = one(rawCaption).replace(/\s*Built by .*$/, '').replace(/[`*]/g, '')
+    /* the GitHub advice does not apply here; the stills and the video are on the page */
+    .replace(/\s*The animation cannot be paused on GitHub:[^.]*\./, ' To go at your own pace, open the stills below or watch the video.');
 
   /* GitHub draws Mermaid blocks; the site shows the drawn architecture diagram instead */
   md = md.replace(/```mermaid\n[\s\S]*?```\n+/g, '');
@@ -69,7 +72,10 @@ for (const folder of LABS) {
   for (const rel of images) {
     const from = path.join(dir, rel);
     if (!existsSync(from)) throw new Error(`${folder}: ${rel} is referenced but missing`);
-    copyFileSync(from, path.join(outAssets, path.basename(rel)));
+    /* keep any folder under screenshots/ or diagrams/, such as diagrams/steps/ */
+    const to = path.join(outAssets, rel.slice(rel.indexOf('/') + 1));
+    mkdirSync(path.dirname(to), { recursive: true });
+    copyFileSync(from, to);
   }
   const outPublic = path.join(PUBLIC, folder);
   mkdirSync(outPublic, { recursive: true });

@@ -6,14 +6,14 @@ cardImage: ../../assets/work/azure-labs/02-storage-tiers/architecture.png
 heroAlt: "Architecture diagram of the storage tiers lab: a storage account, its container, lifecycle rules and the alert pipeline"
 category: cloud
 status: active
-statusLabel: "5 of 20 labs built"
+statusLabel: "8 of 20 labs built"
 order: 27
 period: "October 2026 to present"
 role: "Build, break, rebuild as code, document"
 repo: https://github.com/noble-antwi/az-104-labs
 docs: https://github.com/noble-antwi/az-104-labs
 docsLabel: "Lab write-ups"
-stack: ["Azure Policy", "Resource locks", "Managed identity", "Azure RBAC", "Bicep", "Azure CLI", "what-if", "Activity log", "Blob Storage tiers", "Lifecycle management", "Event Grid", "Logic Apps", "Data-plane RBAC", "User delegation SAS", "Cost Management", "Virtual machines", "Network security groups", "Run Command", "Custom RBAC roles", "Entra SSH login", "Entra ID groups", "B2B guests", "Microsoft Graph"]
+stack: ["Azure Policy", "Resource locks", "Managed identity", "Azure RBAC", "Bicep", "Azure CLI", "what-if", "Activity log", "Blob Storage tiers", "Lifecycle management", "Event Grid", "Logic Apps", "Data-plane RBAC", "User delegation SAS", "Cost Management", "Virtual machines", "Network security groups", "Run Command", "Custom RBAC roles", "Entra SSH login", "Entra ID groups", "B2B guests", "Microsoft Graph", "Azure Files", "Share snapshots", "Virtual networks", "IP flow verify", "VNet peering", "Azure Bastion"]
 relatedTags: ["az-104", "bicep", "azure-policy"]
 stats: []
 ---
