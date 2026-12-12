@@ -128,7 +128,7 @@ const CH_24: Chapter = {
   repo: H,
   path: 'docs/24-okta-sso-for-the-wazuh-dashboard.md',
   pdf: true,
-  status: 'progress',
+  status: 'current',
 };
 
 // The rebuilt IAM repo's own numbered chapters.
@@ -139,7 +139,7 @@ const IAM_04: Chapter = {
   repo: I,
   path: 'docs/04-okta-ad-sourced-roles-and-saml.md',
   pdf: true,
-  status: 'progress',
+  status: 'current',
 };
 
 export const CHAPTERS: Record<string, ChapterIndex> = {
