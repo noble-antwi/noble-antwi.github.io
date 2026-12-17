@@ -12,8 +12,13 @@ From this folder:
 ```bash
 npx wrangler login
 npx wrangler secret put RESEND_API_KEY
+npx wrangler secret put TO_EMAIL
 npx wrangler deploy
 ```
+
+`TO_EMAIL` is the inbox that receives inquiries; acknowledgements use it as
+their reply-to address. It is a secret so no personal address sits in this
+public repo.
 
 The first deploy creates `forms.nobleantwi.com` in DNS automatically,
 because the zone is already on Cloudflare.

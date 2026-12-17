@@ -87,7 +87,7 @@ export default {
     const toSender = send(env, {
       from: env.FROM_EMAIL,
       to: [clean.email],
-      reply_to: env.REPLY_TO,
+      reply_to: env.TO_EMAIL,
       subject: 'Received: your NIW consultation request',
       text: ackText(clean),
       html: ackHtml(clean),
