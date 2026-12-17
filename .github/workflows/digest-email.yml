@@ -35,17 +35,22 @@ jobs:
           jq -r .url   issue.json > url.txt
 
       - name: Render the email
+        # The recipient lives in the DIGEST_TO secret so no address sits in this public repo.
+        env:
+          DIGEST_TO: ${{ secrets.DIGEST_TO }}
         run: |
           mkdir -p /tmp/render && cp scripts/digest-email.mjs /tmp/render/ && (cd /tmp/render && npm init -y >/dev/null && npm install marked >/dev/null 2>&1)
           node /tmp/render/digest-email.mjs body.md "$(cat title.txt)" "$(cat url.txt)" > email.html
-          jq -n --rawfile html email.html --rawfile text body.md --arg subject "$(cat title.txt)"             '{from: "Lab digest <digest@nobleantwi.com>", to: ["nobleantwi3@gmail.com"], subject: $subject, html: $html, text: $text}' > payload.json
+          jq -n --rawfile html email.html --rawfile text body.md --arg subject "$(cat title.txt)" --arg to "$DIGEST_TO" \
+            '{from: "Lab digest <digest@nobleantwi.com>", to: [$to], subject: $subject, html: $html, text: $text}' > payload.json
 
       - name: Send through Resend
         env:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          DIGEST_TO: ${{ secrets.DIGEST_TO }}
         run: |
-          if [ -z "$RESEND_API_KEY" ]; then
-            echo "RESEND_API_KEY secret is not set; skipping the email. Add it under Settings > Secrets and variables > Actions."
+          if [ -z "$RESEND_API_KEY" ] || [ -z "$DIGEST_TO" ]; then
+            echo "RESEND_API_KEY or DIGEST_TO secret is not set; skipping the email. Add them under Settings > Secrets and variables > Actions."
             exit 0
           fi
           code=$(curl -s -o response.json -w '%{http_code}' -X POST https://api.resend.com/emails \
