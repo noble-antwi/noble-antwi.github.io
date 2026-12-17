@@ -103,7 +103,7 @@ export function initTerminal(panel: HTMLElement, hooks: TermHooks) {
       vault = true; prompt.textContent = 'Recovery code:';
       vaultCard(); print('Type the code, or just the parts you know. <b>hint</b> helps, <b>q</b> leaves.', 't-dim');
     } },
-    contact: { help: 'the fastest way to reach Noble', run: () => print(`<a href="mailto:${SITE.email}">${SITE.email}</a> · <a href="https://linkedin.com/in/${SITE.linkedin}" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/${SITE.github}" target="_blank" rel="noopener">GitHub</a>`) },
+    contact: { help: 'the fastest way to reach Noble', run: () => print(`<a href="https://linkedin.com/in/${SITE.linkedin}" target="_blank" rel="noopener">LinkedIn</a> (message me there) ·<a href="https://github.com/${SITE.github}" target="_blank" rel="noopener">GitHub</a>`) },
     clear: { help: 'clear the screen', run: () => { out.innerHTML = ''; } },
     exit: { help: 'close the terminal', run: () => close() },
     sudo: { run: () => print('visitor is not in the sudoers file. This incident will be reported to SIEM01.', 't-bad') },

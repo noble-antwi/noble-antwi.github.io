@@ -94,7 +94,7 @@ export default {
     });
 
     const [a] = await Promise.allSettled([toNoble, toSender]);
-    if (a.status === 'rejected') return fail(request, env, cors, 502, 'The message could not be sent. Please email nobleantwi3@gmail.com directly.');
+    if (a.status === 'rejected') return fail(request, env, cors, 502, 'The message could not be sent. Please message me on LinkedIn instead.');
 
     return ok(request, env, cors);
   },

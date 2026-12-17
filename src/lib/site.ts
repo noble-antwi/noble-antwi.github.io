@@ -7,7 +7,6 @@ export const SITE = {
     'Cloud Security and Identity Engineer in Chicago. I secure identities for people, servers and AI agents, break the controls on purpose, and take real breaches apart. AWS, Azure, Entra ID, Okta, Active Directory, HashiCorp Vault, Wazuh and Microsoft Sentinel.',
   url: 'https://nobleantwi.com',
   author: 'Noble Antwi',
-  email: 'nobleantwi3@gmail.com',
   github: 'noble-antwi',
   linkedin: 'noble-antwi-worlanyo',
   medium: 'https://medium.com/@noble-antwi',
