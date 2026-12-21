@@ -72,7 +72,12 @@ export const AZURE_LABS: AzureLab[] = [
     found: 'No. Peering is not transitive. One Bastion in the hub reached both spokes, with no public IP on any VM.',
     stat: { value: '0', label: 'public IPs on the VMs' },
   },
-  { n: 9, folder: '09-load-balancer-failover', title: 'Load balancer failover', group: 'Composition', state: 'planned' },
+  {
+    n: 9, folder: '09-load-balancer-failover', title: 'Load balancer failover', group: 'Composition', state: 'built',
+    asks: 'Stop the website on one of two VMs behind a load balancer: what do customers see, and how fast?',
+    found: 'Two requests lost in about 4 seconds, then the probe pulled the VM out; it came back with none lost. An NSG deny blocked every customer while the probe still said healthy.',
+    stat: { value: '4 s', label: 'from a dead site to failover' },
+  },
   { n: 10, folder: '10-monitoring-alerts', title: 'Monitoring and alerts', group: 'Composition', state: 'planned' },
   { n: 11, folder: '11-backup-restore', title: 'Backup and restore', group: 'Composition', state: 'planned' },
   { n: 12, folder: '12-keyvault-managed-identity', title: 'Key Vault with managed identity', group: 'Composition', state: 'planned' },
