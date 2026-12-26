@@ -25,7 +25,7 @@ const GH = 'https://github.com/noble-antwi/az-104-labs';
 /* add a folder here when its lab is finished and its README is complete */
 const LABS = ['01-governance-tagging', '02-storage-tiers', '03-vm-deep-dive', '04-custom-rbac-role', '05-entra-users-groups',
   '06-azure-files-share', '07-three-tier-vnet', '08-hub-spoke-bastion',
-  '09-load-balancer-failover'];
+  '09-load-balancer-failover', '10-monitoring-alerts', '11-backup-restore'];
 
 const CONTENT = 'src/content/azurelabs';
 const ASSETS = 'src/assets/work/azure-labs';
