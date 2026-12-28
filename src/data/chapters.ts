@@ -21,7 +21,6 @@ export interface Chapter {
   summary: string;
   repo: string;
   path: string;
-  pdf?: boolean;
   /** A folder rather than a file. */
   tree?: boolean;
   status: ChapterStatus;
@@ -50,7 +49,6 @@ export interface ChapterIndex {
 }
 
 export const fileUrl = (c: Pick<Chapter, 'repo' | 'path' | 'tree'>) => `${GH}/${c.repo}/${c.tree ? 'tree' : 'blob'}/main/${c.path}`;
-export const pdfUrl = (c: Pick<Chapter, 'repo' | 'path'>) => `${GH}/${c.repo}/blob/main/${c.path.replace(/\.md$/, '.pdf')}`;
 export const repoUrl = (name: string) => `${GH}/${name}`;
 
 const H = 'enterprise-security-homelab';
@@ -59,7 +57,7 @@ const I = 'enterprise-iam-lab';
 const REPO_HOMELAB: RepoLink = {
   name: H,
   role: 'The network',
-  summary: 'Every chapter of the build in Markdown and PDF, the evidence screenshots, the rule register and the decision records.',
+  summary: 'Every chapter of the build in Markdown, the evidence screenshots, the rule register and the decision records.',
 };
 const REPO_IAM: RepoLink = {
   name: I,
@@ -88,7 +86,6 @@ const CH_17: Chapter = {
   summary: 'Demote and repromote instead of a forest rename, a lockout after the promotion reboot and its recovery, and a directory rebuilt from an export and verified against it.',
   repo: H,
   path: 'docs/17-domain-migration-corp-biirabank.md',
-  pdf: true,
   status: 'current',
 };
 const CH_18: Chapter = {
@@ -97,7 +94,6 @@ const CH_18: Chapter = {
   summary: 'Hosting biirabank.com on Cloudflare Workers, a default-hostname bypass found by testing and closed, strict TLS and security headers, and the F to A+ evidence.',
   repo: H,
   path: 'docs/18-public-web-presence-and-edge-hardening.md',
-  pdf: true,
   status: 'current',
 };
 
@@ -107,7 +103,6 @@ const CH_22: Chapter = {
   summary: 'An enterprise root CA and the trade-offs behind it, a domain controller enrolling without its private key ever leaving it, and LDAPS proven with and without the trusted root.',
   repo: H,
   path: 'docs/22-certificate-authority-ca01-and-ldaps.md',
-  pdf: true,
   status: 'current',
 };
 
@@ -117,7 +112,6 @@ const CH_23: Chapter = {
   summary: 'A hardened identity provider: an HTTPS certificate whose key never left the machine, Keycloak and PostgreSQL in Docker Compose, an MFA-protected admin, read-only LDAPS federation proven by an employee signing in, and an AI agent with its own five-minute-token identity and a proven off switch.',
   repo: H,
   path: 'docs/23-identity-provider-idp01-keycloak.md',
-  pdf: true,
   status: 'current',
 };
 
@@ -127,7 +121,6 @@ const CH_24: Chapter = {
   summary: 'The SIEM trusting Okta over SAML, mapped at both permission layers: indexer roles for the data, Wazuh server roles for agents and rules, a custom detection-engineer role that cannot restart the manager, a break-glass administrator kept, and joiner, mover, leaver and contractor proven end to end.',
   repo: H,
   path: 'docs/24-okta-sso-for-the-wazuh-dashboard.md',
-  pdf: true,
   status: 'current',
 };
 
@@ -138,43 +131,42 @@ const IAM_04: Chapter = {
   summary: 'A new Okta org fed from AD by the agent with delegated authentication, a scoped pilot of eight personas, role groups filled by group rules on job title, a SAML application that receives only its own roles, and lifecycle tests where changing only the AD record moved, removed or refused access.',
   repo: I,
   path: 'docs/04-okta-ad-sourced-roles-and-saml.md',
-  pdf: true,
   status: 'current',
 };
 
 export const CHAPTERS: Record<string, ChapterIndex> = {
   'enterprise-security-homelab': {
-    intro: 'Every chapter written so far, in the order a reader would want them. Each one opens on GitHub, where the full runbook, its evidence and a PDF copy live.',
+    intro: 'Every chapter written so far, in the order a reader would want them. Each one opens on GitHub, where the full runbook and its evidence live.',
     repos: [REPO_HOMELAB, REPO_WEB, REPO_IAM],
     groups: [
       {
         title: 'Network and platform',
         items: [
-          { num: '01', title: 'Network infrastructure and pfSense', summary: 'The six-VLAN design, the managed switch port map, DHCP per segment, outbound NAT and the first firewall aliases.', repo: H, path: 'docs/01-network-infrastructure.md', pdf: true, status: 'current' },
-          { num: '10', title: 'Proxmox hypervisor on a trunk port', summary: 'Moving the hypervisor from an access port to a trunk without losing access, and one VLAN-aware bridge that places every guest by tag.', repo: H, path: 'docs/10-proxmox-hypervisor.md', pdf: true, status: 'current' },
-          { num: '14', title: 'Storage, backup, capacity and naming', summary: 'The storage layout, nightly backups with a tested restore, a container-versus-VM capacity plan, and the role-based naming scheme.', repo: H, path: 'docs/14-proxmox-storage-backup-capacity.md', pdf: true, status: 'current' },
-          { num: '05', title: 'Remote access with Tailscale', summary: 'Reaching every segment without port forwarding behind a router the lab does not control, two copies of Tailscale fighting over one identity, and making every remote session arrive with the real device address, proven in Wazuh.', repo: H, path: 'docs/05-remote-access.md', pdf: true, status: 'current' },
-          { num: 'SSH', title: 'SSH configuration and keys', summary: 'Key management and a client configuration that gives every host a friendly name.', repo: H, path: 'docs/ssh-configuration.md', pdf: true, status: 'current' },
+          { num: '01', title: 'Network infrastructure and pfSense', summary: 'The six-VLAN design, the managed switch port map, DHCP per segment, outbound NAT and the first firewall aliases.', repo: H, path: 'docs/01-network-infrastructure.md', status: 'current' },
+          { num: '10', title: 'Proxmox hypervisor on a trunk port', summary: 'Moving the hypervisor from an access port to a trunk without losing access, and one VLAN-aware bridge that places every guest by tag.', repo: H, path: 'docs/10-proxmox-hypervisor.md', status: 'current' },
+          { num: '14', title: 'Storage, backup, capacity and naming', summary: 'The storage layout, nightly backups with a tested restore, a container-versus-VM capacity plan, and the role-based naming scheme.', repo: H, path: 'docs/14-proxmox-storage-backup-capacity.md', status: 'current' },
+          { num: '05', title: 'Remote access with Tailscale', summary: 'Reaching every segment without port forwarding behind a router the lab does not control, two copies of Tailscale fighting over one identity, and making every remote session arrive with the real device address, proven in Wazuh.', repo: H, path: 'docs/05-remote-access.md', status: 'current' },
+          { num: 'SSH', title: 'SSH configuration and keys', summary: 'Key management and a client configuration that gives every host a friendly name.', repo: H, path: 'docs/ssh-configuration.md', status: 'current' },
         ],
       },
       {
         title: 'Firewall and segmentation',
         items: [
-          { num: '13', title: 'Firewall rulebase governance', summary: 'The principles an auditor checks, a rule register with a justification and control mapping per rule, the change log and the review cadence.', repo: H, path: 'docs/13-firewall-rulebase-governance.md', pdf: true, status: 'progress' },
-          { num: '11', title: 'Domain controller firewall access', summary: 'What each Active Directory port does, how pfSense evaluates rules, the aliases that keep them readable, and the target rule layout.', repo: H, path: 'docs/11-domain-controller-firewall.md', pdf: true, status: 'progress' },
+          { num: '13', title: 'Firewall rulebase governance', summary: 'The principles an auditor checks, a rule register with a justification and control mapping per rule, the change log and the review cadence.', repo: H, path: 'docs/13-firewall-rulebase-governance.md', status: 'progress' },
+          { num: '11', title: 'Domain controller firewall access', summary: 'What each Active Directory port does, how pfSense evaluates rules, the aliases that keep them readable, and the target rule layout.', repo: H, path: 'docs/11-domain-controller-firewall.md', status: 'progress' },
         ],
       },
       {
         title: 'Detection, scanning and offence',
         items: [
-          { num: '16', title: 'SIEM01: rebuilding the SIEM', summary: 'Recovering from a dead SIEM host, the hardware role swap that improved the design, three agents, and four CIS baselines captured before any hardening.', repo: H, path: 'docs/16-siem01-build.md', pdf: true, status: 'current' },
-          { num: '19', title: 'SCAN01: Greenbone and a least-privilege scan identity', summary: 'Rejecting Nessus on its current terms, three build failures recovered without data loss, and a scan identity that is administrator on members and nothing on the domain.', repo: H, path: 'docs/19-vulnerability-scanning-scan01.md', pdf: true, status: 'progress' },
-          { num: '20', title: 'Detection engineering: tuning and archives', summary: 'A level 15 false positive found and tuned without creating a blind spot, the two silent failures met writing the rule, and archives enabled so a suppressed alert still leaves an event on the record.', repo: H, path: 'docs/20-detection-engineering-tuning-and-archives.md', pdf: true, status: 'v1' },
-          { num: '21', title: 'Find, fix, prove: TLS on WKS01', summary: 'The first full remediation loop: deprecated TLS found by a credentialed scan, removed by a scoped and reversible Group Policy change, and proven gone from three angles by a rescan.', repo: H, path: 'docs/21-find-fix-prove-tls-on-wks01.md', pdf: true, status: 'v1' },
+          { num: '16', title: 'SIEM01: rebuilding the SIEM', summary: 'Recovering from a dead SIEM host, the hardware role swap that improved the design, three agents, and four CIS baselines captured before any hardening.', repo: H, path: 'docs/16-siem01-build.md', status: 'current' },
+          { num: '19', title: 'SCAN01: Greenbone and a least-privilege scan identity', summary: 'Rejecting Nessus on its current terms, three build failures recovered without data loss, and a scan identity that is administrator on members and nothing on the domain.', repo: H, path: 'docs/19-vulnerability-scanning-scan01.md', status: 'progress' },
+          { num: '20', title: 'Detection engineering: tuning and archives', summary: 'A level 15 false positive found and tuned without creating a blind spot, the two silent failures met writing the rule, and archives enabled so a suppressed alert still leaves an event on the record.', repo: H, path: 'docs/20-detection-engineering-tuning-and-archives.md', status: 'v1' },
+          { num: '21', title: 'Find, fix, prove: TLS on WKS01', summary: 'The first full remediation loop: deprecated TLS found by a credentialed scan, removed by a scoped and reversible Group Policy change, and proven gone from three angles by a rescan.', repo: H, path: 'docs/21-find-fix-prove-tls-on-wks01.md', status: 'v1' },
           { num: 'DET', title: 'Detection content: the rules in version control', summary: "Every custom Wazuh rule with its reason: the tuned PowerShell and scanner rules, thirty rules for an internal application's identity log, the rule numbering blocks, and how a change is tested and deployed without taking the SIEM offline.", repo: H, path: 'detections', tree: true, status: 'current' },
-          { num: '15', title: 'KALI01: building and containing the attack host', summary: 'Placing a deliberately hostile machine on the RedTeam segment, the containment test, and an honest account of what that test does not prove.', repo: H, path: 'docs/15-kali-attack-host-build.md', pdf: true, status: 'current' },
-          { num: '02', title: 'The first Wazuh deployment', summary: 'The original all-in-one Wazuh build on Rocky Linux and the BlueTeam segment it lived on.', repo: H, path: 'docs/02-security-monitoring.md', pdf: true, status: 'earlier', note: 'That host failed. Chapter 16 is the current SIEM.' },
-          { num: '03', title: 'Observability with Grafana and Prometheus', summary: 'The monitoring stack on its own segment, and the inter-VLAN access it needed to see the rest of the lab.', repo: H, path: 'docs/03-observability-stack.md', pdf: true, status: 'earlier', note: 'Its hardware became SIEM01. Being rebuilt as a Proxmox guest.' },
+          { num: '15', title: 'KALI01: building and containing the attack host', summary: 'Placing a deliberately hostile machine on the RedTeam segment, the containment test, and an honest account of what that test does not prove.', repo: H, path: 'docs/15-kali-attack-host-build.md', status: 'current' },
+          { num: '02', title: 'The first Wazuh deployment', summary: 'The original all-in-one Wazuh build on Rocky Linux and the BlueTeam segment it lived on.', repo: H, path: 'docs/02-security-monitoring.md', status: 'earlier', note: 'That host failed. Chapter 16 is the current SIEM.' },
+          { num: '03', title: 'Observability with Grafana and Prometheus', summary: 'The monitoring stack on its own segment, and the inter-VLAN access it needed to see the rest of the lab.', repo: H, path: 'docs/03-observability-stack.md', status: 'earlier', note: 'Its hardware became SIEM01. Being rebuilt as a Proxmox guest.' },
         ],
       },
       {
@@ -185,17 +177,17 @@ export const CHAPTERS: Record<string, ChapterIndex> = {
         title: 'Automation',
         note: 'Written for the first Ansible controller, which is being rebuilt as a Proxmox guest. The account design and role structure carry across.',
         items: [
-          { num: '04', title: 'Automation platform', summary: 'The Ansible controller, its inventory, and managing Linux and Windows hosts from one place.', repo: H, path: 'docs/04-automation-platform.md', pdf: true, status: 'earlier' },
-          { num: '06', title: 'Ansible service account', summary: 'A dedicated automation identity with key-based access, kept separate from personal administrative accounts.', repo: H, path: 'docs/06-ansible-service-account.md', pdf: true, status: 'current' },
-          { num: '07', title: 'Role-based Ansible architecture', summary: 'Breaking monolithic playbooks into reusable roles, with the standards each role follows.', repo: H, path: 'docs/07-ansible-roles-architecture.md', pdf: true, status: 'current' },
-          { num: '08', title: 'Windows automation over WinRM', summary: 'Bootstrapping Windows hosts so Ansible can manage them, and the password policy traps along the way.', repo: H, path: 'docs/08-windows-integration.md', pdf: true, status: 'current' },
-          { num: '09', title: 'Ansible controller setup', summary: 'Turning a plain Ubuntu VM into the controller: service accounts, static addressing, SSH keys and Windows reachability.', repo: H, path: 'docs/09-ansible-controller-setup.md', pdf: true, status: 'earlier' },
+          { num: '04', title: 'Automation platform', summary: 'The Ansible controller, its inventory, and managing Linux and Windows hosts from one place.', repo: H, path: 'docs/04-automation-platform.md', status: 'earlier' },
+          { num: '06', title: 'Ansible service account', summary: 'A dedicated automation identity with key-based access, kept separate from personal administrative accounts.', repo: H, path: 'docs/06-ansible-service-account.md', status: 'current' },
+          { num: '07', title: 'Role-based Ansible architecture', summary: 'Breaking monolithic playbooks into reusable roles, with the standards each role follows.', repo: H, path: 'docs/07-ansible-roles-architecture.md', status: 'current' },
+          { num: '08', title: 'Windows automation over WinRM', summary: 'Bootstrapping Windows hosts so Ansible can manage them, and the password policy traps along the way.', repo: H, path: 'docs/08-windows-integration.md', status: 'current' },
+          { num: '09', title: 'Ansible controller setup', summary: 'Turning a plain Ubuntu VM into the controller: service accounts, static addressing, SSH keys and Windows reachability.', repo: H, path: 'docs/09-ansible-controller-setup.md', status: 'earlier' },
         ],
       },
       {
         title: 'Planning',
         items: [
-          { num: '12', title: 'Lab expansion roadmap', summary: 'How the Windows estate grows from one domain controller into something worth attacking and defending, what each machine teaches, and the resource budget.', repo: H, path: 'docs/12-lab-expansion-roadmap.md', pdf: true, status: 'planning' },
+          { num: '12', title: 'Lab expansion roadmap', summary: 'How the Windows estate grows from one domain controller into something worth attacking and defending, what each machine teaches, and the resource budget.', repo: H, path: 'docs/12-lab-expansion-roadmap.md', status: 'planning' },
         ],
       },
       {

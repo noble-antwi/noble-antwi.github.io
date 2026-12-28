@@ -1,5 +1,5 @@
 ---
-import { CHAPTERS, STATUS_LABEL, fileUrl, pdfUrl, repoUrl } from '../data/chapters';
+import { CHAPTERS, STATUS_LABEL, fileUrl, repoUrl } from '../data/chapters';
 
 interface Props { slug: string }
 const index = CHAPTERS[Astro.props.slug];
@@ -65,7 +65,6 @@ const pill: Record<string, string> = {
                 {c.status !== 'current' && <span class={`pill ${pill[c.status]}`}>{STATUS_LABEL[c.status]}</span>}
                 <span class="links mono">
                   <a href={fileUrl(c)} target="_blank" rel="noopener" aria-label={`Read ${c.title} on GitHub`}>{c.tree ? 'Browse' : 'Read'} ↗</a>
-                  {c.pdf && <a href={pdfUrl(c)} target="_blank" rel="noopener" aria-label={`${c.title} as PDF`}>PDF ↗</a>}
                 </span>
               </div>
             </li>
