@@ -124,7 +124,7 @@ const CH_23: Chapter = {
 const CH_24: Chapter = {
   num: '24',
   title: 'Okta single sign-on for the Wazuh dashboard',
-  summary: 'The SIEM trusting Okta over SAML: role mapping from Okta groups to read-only and administrator roles, the most privileged mapping changeable only with the admin certificate, a break-glass administrator kept, and an analyst proven end to end.',
+  summary: 'The SIEM trusting Okta over SAML, mapped at both permission layers: indexer roles for the data, Wazuh server roles for agents and rules, a custom detection-engineer role that cannot restart the manager, a break-glass administrator kept, and joiner, mover, leaver and contractor proven end to end.',
   repo: H,
   path: 'docs/24-okta-sso-for-the-wazuh-dashboard.md',
   pdf: true,
@@ -135,7 +135,7 @@ const CH_24: Chapter = {
 const IAM_04: Chapter = {
   num: '04',
   title: 'Okta: Active Directory as the source, roles by rule, SAML',
-  summary: 'A new Okta org fed from AD by the agent with delegated authentication, a scoped pilot of eight personas, role groups filled by group rules on job title, and a SAML application that receives only its own roles.',
+  summary: 'A new Okta org fed from AD by the agent with delegated authentication, a scoped pilot of eight personas, role groups filled by group rules on job title, a SAML application that receives only its own roles, and lifecycle tests where changing only the AD record moved, removed or refused access.',
   repo: I,
   path: 'docs/04-okta-ad-sourced-roles-and-saml.md',
   pdf: true,
