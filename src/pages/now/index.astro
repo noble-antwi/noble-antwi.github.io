@@ -27,7 +27,7 @@ LABS.sort((a, b) => (pushed[b.repo] ?? '').localeCompare(pushed[a.repo] ?? ''));
     <header class="page-head">
       <span class="kicker">Now · updated {updated}</span>
       <h1 class="display h1">What I am doing this month.</h1>
-      <p class="lead">The short, current answer to "what are you working on?", kept honest by being dated.</p>
+      <p class="lead">If you asked me what I am working on right now, this is what I would tell you. I date it so it stays honest.</p>
     </header>
 
     <section class="labs-live" aria-labelledby="labs-live-h">
@@ -51,36 +51,32 @@ LABS.sort((a, b) => (pushed[b.repo] ?? '').localeCompare(pushed[a.repo] ?? ''));
       <div>
         <h3>Building</h3>
         <ul>
-          <li>Keeping the remediation loop turning. The first finding from <a href="/work/enterprise-security-homelab/">SCAN01</a> is fixed and proved closed; the next pass starts with an unauthenticated scan of DC01. <a href="/lab-notes/2026/10/09/find-fix-prove.html">How the first one closed.</a></li>
-          <li>Detection rules for an application's identity log, now live on SIEM01 with APP01 as the fifth agent. <a href="/lab-notes/2026/10/27/watching-the-front-door.html">What they watch, and what stays quiet.</a></li>
-          <li>Hardening DC01 and ADM01 against their CIS baselines (both 26%) and recording the delta. <a href="/lab-notes/2026/09/08/standing-up-wazuh-twice.html">Why the baseline came first.</a></li>
-          <li>Identity for the bank: CA01 issues the certificates, and IDP01 now runs Keycloak against Active Directory, signing in staff and the AI agent, which gets five-minute tokens and an off switch that works. <a href="/work/enterprise-security-homelab/">The Tier 0 systems.</a></li>
-          <li>An AI agent with its own identity: project 1 of the <a href="/work/ai-agent-identity-lab/">AI agent identity lab</a> is done. <a href="/lab-notes/2026/10/30/the-ai-agent-that-could-read-too-much.html">What it could read, and what it is allowed to.</a></li>
-          <li>Azure, built twice: <a href="/work/azure-labs/">lab 02</a> walked files down the storage tiers into Archive and back, with a phone alert on every move (<a href="/lab-notes/2026/11/06/the-seven-day-wall.html">The Seven-Day Wall</a>), and its whole bill came to 1.2 cents (<a href="/lab-notes/2026/11/14/the-alert-was-the-expensive-part.html">The Alert Was the Expensive Part</a>). Lab 03 took a virtual machine apart, lab 04 tested a five-action custom role on both planes (<a href="/lab-notes/2026/11/19/two-locks-on-one-vm.html">Two Locks on One VM</a>), lab 05 gave one role to a nested group and watched it reach six people, lab 06 put an Azure Files share behind identity instead of a key, lab 07 split a network into three tiers, and lab 08 proved that two spokes peered to one hub still cannot reach each other (<a href="/lab-notes/2026/12/12/one-hub-two-spokes-no-transit.html">One Hub, Two Spokes, No Transit</a>). Lab 09 stopped one of two web servers behind a load balancer: two requests lost in about four seconds, then the site carried on from the other zone (<a href="/lab-notes/2026/12/25/healthy-according-to-whom.html">Healthy According to Whom</a>). Lab 10 timed how long a person waits to be told: about 3 minutes, and an alert on a single event resolved while the site was still down (<a href="/lab-notes/2026/12/25/the-alert-that-resolved-too-early.html">The Alert That Resolved Too Early</a>). Lab 11 restored a deleted file, then a whole server, from one backup, both proven with a checksum (<a href="/lab-notes/2026/12/25/what-protected-actually-means.html">What "Protected" Actually Means</a>).</li>
-          <li>VAULT01: HashiCorp Vault is up beside the other Tier 0 systems, unsealed by three of five key shares, with six Wazuh rules reading its audit log (<a href="/lab-notes/2026/11/09/what-wazuh-hears-when-vault-says-no.html">What Wazuh Hears When Vault Says No</a>); next, its first short-lived credentials. Then MON01 and ANS01 as Proxmox guests.</li>
-          <li>Writing the last three pfSense rulesets (BlueTeam, DevOps, Monitoring) to default-deny, each rule justified and mapped.</li>
-          <li>Rebuilding the <a href="/work/enterprise-iam-lab/">identity lab</a>. The forest runs as corp.biirabank.com, and the Okta org now takes its people and roles from Active Directory and signs analysts in to the Wazuh dashboard over SAML.</li>
+          <li><b>Azure, built twice.</b> I have finished 11 of my 20 <a href="/work/azure-labs/">Azure labs</a>, each one built by hand in the portal and then again as Bicep. The last three were my favourite so far: I stopped a web server behind a load balancer and counted the requests lost (<a href="/lab-notes/2026/12/25/healthy-according-to-whom.html">Healthy According to Whom</a>), timed how long it takes for a person to actually be told (<a href="/lab-notes/2026/12/25/the-alert-that-resolved-too-early.html">The Alert That Resolved Too Early</a>), and deleted a whole server just to prove the backup could bring it back byte for byte (<a href="/lab-notes/2026/12/25/what-protected-actually-means.html">What "Protected" Actually Means</a>). Lab 12, Key Vault with a managed identity, is next.</li>
+          <li><b>Rebuilding my identity lab.</b> I stood up a fresh Okta org that takes its people and roles straight from Active Directory, and signs analysts in to the Wazuh dashboard over SAML. The part I enjoyed most was proving joiner, mover and leaver by changing nothing but the AD record and watching access follow. <a href="/work/enterprise-iam-lab/">How the rebuild is going.</a></li>
+          <li><b>Tying the bank's identity systems together.</b> Next I sign in to Vault through Keycloak with MFA, then give the AI agent a machine identity of its own, with credentials that expire in minutes. <a href="/work/enterprise-security-homelab/">Where the homelab stands.</a></li>
+          <li><b>Finishing the firewall.</b> I am writing the last three default-deny rulesets, BlueTeam, DevOps and Monitoring, from the traffic those machines actually send, so every rule has a reason I can point to.</li>
+          <li><b>The next AI agent project.</b> <a href="/work/ai-agent-identity-lab/">Project one</a> gave an agent its own identity and the least access that does the job (<a href="/lab-notes/2026/10/30/the-ai-agent-that-could-read-too-much.html">The AI Agent That Could Read Too Much</a>). Project two is an Okta MCP server, and I cannot wait to start it.</li>
         </ul>
       </div>
       <div>
         <h3>Studying</h3>
         <ul>
-          <li>AZ-104 Azure Administrator: prep course at 93%, exam next.</li>
-          <li>SC-200 Security Operations Analyst: prep course at 89%.</li>
-          <li>Practical SOC Analyst (TCM Security): SOC 101 at 40%, working through the investigation labs.</li>
+          <li>AZ-104 Azure Administrator. The prep course is at 93% and the exam is next; the labs above are how I make it stick.</li>
+          <li>SC-200 Security Operations Analyst. I am 89% of the way through the prep course.</li>
+          <li>Practical SOC Analyst with TCM Security. I am 40% into SOC 101 and working through the investigation labs.</li>
         </ul>
       </div>
       <div>
         <h3>Thinking about</h3>
         <ul>
-          <li>Treating an AI agent as a non-human identity: an AD service account, short-lived Vault credentials, firewall-scoped reach and a Wazuh audit trail, built in the lab.</li>
-          <li>What "evidence" means for a homelab: naming, registers and change logs that an auditor could follow, not just screenshots.</li>
+          <li>How to treat an AI agent as an identity in its own right: its own account, short-lived credentials, reach limited by the firewall, and a trail in the SIEM of everything it does. I am building exactly that in the lab.</li>
+          <li>What "evidence" really means for a homelab. I want naming, registers and change logs an auditor could follow, not just a folder of screenshots.</li>
         </ul>
       </div>
       <div>
         <h3>Talking about</h3>
         <ul>
-          <li>Hybrid identity design, homelab builds, and the certification path. <a href="/contact/">Say hello</a>.</li>
+          <li>Hybrid identity, homelab builds and the certification path. If any of that is on your mind too, I would love to hear from you: <a href="/contact/">say hello</a>.</li>
         </ul>
       </div>
     </div>
