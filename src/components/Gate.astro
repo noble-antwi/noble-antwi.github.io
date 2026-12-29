@@ -151,7 +151,7 @@
       lines.appendChild(li);
       const out = li.querySelector('.v')!;
       if (still) { out.textContent = v; li.classList.add('ok'); return; }
-      const budget = 420, start = performance.now();
+      const budget = 160, start = performance.now();
       let i = 0;
       while (i < v.length) {
         i = Math.min(v.length, Math.max(i + 1, Math.ceil(((performance.now() - start) / budget) * v.length)));
@@ -162,11 +162,12 @@
     };
 
     (async () => {
-      await sleep(350);
-      for (const [k, v] of signals) { await addLine(k, v); await sleep(120); }
+      /* The whole check runs in about three seconds, then the gate opens by itself. */
+      await sleep(150);
+      for (const [k, v] of signals) { await addLine(k, v); await sleep(40); }
       // battery arrives asynchronously, and only in some browsers
       try {
-        const b = await Promise.race([nav.getBattery?.(), sleep(400).then(() => undefined)]);
+        const b = await Promise.race([nav.getBattery?.(), sleep(150).then(() => undefined)]);
         if (b) await addLine('power', `battery ${Math.round(b.level * 100)}%${b.charging ? ', charging' : ''}`);
       } catch {}
 
@@ -178,26 +179,28 @@
         'visitor · read-only',
       ];
       for (let i = 0; i < policies.length; i++) {
-        await sleep(260);
+        await sleep(110);
         policies[i].classList.add('is-on', results[i].includes('satisfied') || results[i].includes('human') || results[i].includes('visitor') ? 'pass' : 'warn');
         policies[i].querySelector('.pres')!.textContent = results[i];
       }
 
-      await sleep(300);
+      await sleep(120);
       const risk = auto ? 'Medium' : 'Low';
       riskLabel.textContent = 'Sign-in risk';
       riskEl.textContent = risk;
       riskEl.classList.add(risk === 'Low' ? 'low' : 'med');
       gate.classList.add('is-decided');
-      await sleep(500);
+      await sleep(200);
       if (auto) sub.textContent = 'Automation detected and allowed anyway. It is a portfolio: read everything.';
       verdict.classList.add('is-on');
       verdict.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'end' });
-      /* The decision is made; the visitor chooses when to go in. Enter (key or button) or Esc proceeds. */
+      /* The decision is made. Enter (key or button) or Esc goes in at once; otherwise the gate opens on its own. */
       const wait = gate.querySelector<HTMLElement>('[data-wait]');
       if (wait && window.matchMedia('(hover: none)').matches) wait.textContent = 'Tap Enter to continue';
       gate.classList.add('is-waiting');
       gate.querySelector<HTMLElement>('.gate-enter')?.focus({ preventScroll: true });
+      await sleep(700);
+      finish();
     })();
   }
 </script>

@@ -5,7 +5,7 @@ summary: "A six-VLAN, default-deny network built and documented as the infrastru
 teaser: "A six-VLAN, default-deny network for a fictional bank, with its own certificate authority, identity provider, SIEM and scanner, and every firewall rule justified."
 category: detection
 status: active
-statusLabel: "In active build"
+statusLabel: "13 of 18 milestones built"
 order: 20
 featured: true
 period: "2025 to present"
@@ -17,7 +17,7 @@ stack: ["pfSense", "802.1Q VLANs", "Proxmox VE", "Windows Server 2025", "Wazuh 4
 relatedTags: ["homelab", "proxmox", "pfsense", "vlan", "networking", "wazuh", "siem", "greenbone", "group-policy", "detection-engineering", "vulnerability-management"]
 hero: ../../assets/work/enterprise-security-homelab/network-architecture.png
 heroAlt: "Network architecture diagram: internet and Tailscale into the pfSense firewall, two switches, the Proxmox hypervisor and its guests, six VLAN security zones with the hosts in each, the Tier 0 identity group, and the trust flows between them"
-heroCaption: "Current-state architecture on corp.biirabank.com, as of 4 November 2026. Switch 1 trunks to pfSense and to Switch 2, which carries every tagged VLAN to the Proxmox host. Each zone shows its hosts and which of them report to the SIEM, and the arrows show who signs in to, issues certificates for or calls whom."
+heroCaption: "Current-state architecture on corp.biirabank.com, as of 27 December 2026. Switch 1 trunks to pfSense and to Switch 2, which carries every tagged VLAN to the Proxmox host. Each zone shows its hosts and which of them report to the SIEM, and the arrows show who signs in to, issues certificates for or calls whom."
 stats:
   - { value: "6", label: "VLAN security zones" }
   - { value: "3 / 6", label: "Rulesets hardened" }
@@ -125,4 +125,3 @@ Twenty things are built and proven, in four areas. Each has its own write-up, wi
 - Put applications behind IDP01, each with its own scoped firewall rule, and send Keycloak's events to Wazuh so failed sign-ins on the identity provider are watched alongside the domain controller's.
 - Rebuild MON01 and ANS01 as Proxmox guests.
 - Scope Tailscale to close hardening item H-02, and build PAW01, a dedicated administrative workstation, to close H-01.
-- Rebuild the identity estate on the bank's new public domain, `biirabank.com`, with a new forest and a new Okta org, from a decision record this time. That work opens a Version 2 chapter here and in the IAM case study.

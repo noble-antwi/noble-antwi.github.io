@@ -18,7 +18,7 @@ const stateLabel = { built: 'Built twice', running: 'Running', planned: 'Planned
   <div class="labx-head">
     <div>
       <span class="kicker">The labs</span>
-      <h2 class="display h2" id="labx-h">{say(built.length)} built, {say(running.length).toLowerCase()} running, {planned.length} to go.</h2>
+      <h2 class="display h2" id="labx-h">{built.length} built, {running.length > 0 && `${running.length} running, `}{planned.length} to go.</h2>
     </div>
     <p>Each lab answers a question I wrote down before building anything. Open one for the full write-up: the animated diagram, the architecture, every step and every screenshot.</p>
   </div>

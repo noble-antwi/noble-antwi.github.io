@@ -5,6 +5,8 @@
 import { getCollection } from 'astro:content';
 import { SITE, WORK_CATEGORIES, postUrl, byDateDesc } from '../lib/site';
 import { CERTS, RUNWAY } from '../data/certifications';
+import { trackFor, tally } from '../data/progress';
+import BuildingNow from './BuildingNow.astro';
 
 const J = 0.42, JMAX = 0.92;
 const jt = (x: number) => +(x * J / JMAX).toFixed(4);
@@ -26,12 +28,22 @@ const journeyRaw: { from: number; to: number; n: string; k: string; h: string; p
 ];
 const journey = journeyRaw.map((s) => ({ ...s, from: jt(s.from), to: jt(s.to), stats: s.stats?.map(([val, l, a]) => [val, l, jt(a)] as Stat) }));
 
-const PICKS = ['enterprise-iam-lab', 'enterprise-security-homelab', 'cloud-security-posture-dashboard', 'biirabank-web', 'collins-aerospace-it-audit', 'ai-agent-identity-lab'];
+/* The third stop looks at the cloud layer, so it carries the cloud project being built now. */
+const PICKS = ['enterprise-iam-lab', 'enterprise-security-homelab', 'azure-labs', 'biirabank-web', 'collins-aerospace-it-audit', 'ai-agent-identity-lab'];
 const cases = PICKS.map((id) => all.find((w) => w.id === id)).filter((w): w is (typeof all)[number] => !!w);
+/* A project with a progress track but no stats of its own shows its progress instead. */
+const caseStats = (w: (typeof all)[number]) => {
+  if (w.data.stats.length) return w.data.stats.slice(0, 4);
+  const t = trackFor(w.id);
+  if (!t) return [];
+  const { built, total } = tally(t);
+  return [{ value: String(built), label: `${t.unit[1]} built` }, { value: String(total), label: 'in the series' }, { value: '2', label: 'builds of each' }];
+};
 const pad = (n: number) => String(n).padStart(2, '0');
 
-/* the newest case file gets a door on the first screen */
+/* the newest case file, for the Writing scene; the newest note of any kind gets a door on the first screen */
 const caseFile = posts.filter((p) => p.data.casefile).sort(byDateDesc)[0];
+const newest = posts.slice().sort(byDateDesc)[0];
 const rail = [
   { from: 0, to: J, label: 'Sign-in' },
   { from: J, to: 0.605, label: 'Case files' },
@@ -50,10 +62,11 @@ const marquee = ['Cloud security', 'Identity', 'Detection', 'Assessments', 'AWS'
     <div class="j-copy">
       {journey.map((s, i) => (
         <div class="j-panel" data-from={s.from} data-to={s.to}>
-          {i === 0 && caseFile && <a class="j-new" href={postUrl(caseFile)}><b>New case file</b><span>{caseFile.data.short ?? caseFile.data.title}</span><i aria-hidden="true">→</i></a>}
+          {i === 0 && newest && <a class="j-new" href={postUrl(newest)}><b>{newest.data.casefile ? 'New case file' : 'New note'}</b><span>{newest.data.short ?? newest.data.title}</span><i aria-hidden="true">→</i></a>}
           <span class="j-kicker">{s.n} · {s.k}</span>
           {i === 0 ? <h1 class="j-h">{s.h}</h1> : <h2 class="j-h">{s.h}</h2>}
           <p class="j-p">{s.p}</p>
+          {i === 0 && <BuildingNow variant="hero" limit={3} />}
           {s.stats && <div class="j-stats">{s.stats.map(([val, l, a]) => <div><b data-count={val} data-from={a} data-dur="0.012">0</b><span>{l}</span></div>)}</div>}
           {s.cta && <div class="actions"><a class="btn" href={s.cta[0]}>{s.cta[1]} <span aria-hidden="true">→</span></a></div>}
         </div>
@@ -64,7 +77,7 @@ const marquee = ['Cloud security', 'Identity', 'Detection', 'Assessments', 'AWS'
           <span class="j-kicker"><span class="j-casen">Case {pad(i + 1)} / {pad(cases.length)}</span> · {WORK_CATEGORIES[w.data.category]}</span>
           <h2 class="j-h j-h-case">{w.data.title}</h2>
           <p class="j-p">{w.data.teaser ?? w.data.summary}</p>
-          <div class="j-stats j-stats-4">{w.data.stats.slice(0, 4).map((s) => <div><b data-count={s.value} data-from={STOPS[i] - 0.009} data-dur="0.012">0</b><span>{s.label}</span></div>)}</div>
+          <div class="j-stats j-stats-4">{caseStats(w).map((s) => <div><b data-count={s.value} data-from={STOPS[i] - 0.009} data-dur="0.012">0</b><span>{s.label}</span></div>)}</div>
           <div class="actions"><a class="btn j-btn-c" href={`/work/${w.id}/`}>Open the case file <span aria-hidden="true">→</span></a>{w.data.repo && <a class="btn btn-ghost" href={w.data.repo} target="_blank" rel="noopener">Repository ↗</a>}</div>
         </div>
       ))}
@@ -184,6 +197,11 @@ const marquee = ['Cloud security', 'Identity', 'Detection', 'Assessments', 'AWS'
   .j-panel:has(.j-stats) .j-h { font-size: clamp(2rem, 4.4vw, 3.6rem); }
   .j-panel.j-case:has(.j-stats) .j-h { font-size: clamp(1.7rem, 3.4vw, 2.8rem); }
   .j-p { font-size: clamp(1rem, 1.35vw, 1.2rem); line-height: 1.55; color: var(--ink-2); max-width: 30rem; margin: 0; }
+  /* The first screen also carries the "Building now" panel, so its heading gives up some height. */
+  .j-panel:has(.bn-hero) .j-h { font-size: clamp(2.2rem, min(4.4vw, 6.4vh), 3.8rem); }
+  .j-panel:has(.bn-hero) .j-new { margin-bottom: 1rem; }
+  @media (max-height: 820px) { .j-panel:has(.bn-hero) .j-p { font-size: 1rem; } }
+  @media (min-width: 721px) and (max-height: 740px) { .j-panel:has(.bn-hero) .j-new { display: none; } }
   .j-case .j-p { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; font-size: clamp(0.95rem, 1.15vw, 1.05rem); }
   .j-stats { display: flex; gap: 2rem; margin-top: 1.6rem; flex-wrap: wrap; }
   .j-stats-4 { gap: 1.4rem; }
@@ -257,6 +275,8 @@ const marquee = ['Cloud security', 'Identity', 'Detection', 'Assessments', 'AWS'
   }
   /* Short phones (360x640 and similar): a case file has to fit between the header and the Skip link. */
   @media (max-width: 720px) and (max-height: 700px) {
+    .j-panel:has(.bn-hero) .j-new { display: none; }
+    .j-panel:has(.bn-hero) .j-p { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
     .j-case .j-kicker { margin-bottom: 0.5rem; }
     .j-case .j-h { margin-bottom: 0.6rem; }
     .j-case .j-p { -webkit-line-clamp: 2; }

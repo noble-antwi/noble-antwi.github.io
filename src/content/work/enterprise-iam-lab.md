@@ -6,7 +6,7 @@ summary: "On-prem Active Directory with a tiered admin model, federated to Okta 
 teaser: "Active Directory with tiered admins, federated to Okta and Entra ID, with conditional access and graduated MFA, built to the rules a real bank has to meet."
 category: identity
 status: active
-statusLabel: "Phase 5 of 6 · rebuilding"
+statusLabel: "4 of 10 steps built"
 order: 10
 featured: true
 period: "2025 to present"
@@ -123,9 +123,13 @@ So version two starts from a decision record, `ADR-001`, written before anything
 
 What this cost, honestly: every member machine lost its domain membership and has to rejoin, and the Okta directory agent points at a domain that no longer exists. What it bought: a directory rebuilt to a scripted baseline, a namespace that does not collide with the public site, and a written reason for both.
 
+**December 2026: a new Okta org, fed by the new forest.** The directory agent now runs against `corp.biirabank.com` with delegated authentication, so the password stays in Active Directory. A pilot of eight personas is imported from one OU, role groups fill themselves by rule from each person's job title, and a SAML application sends the SIEM only its own roles. Joiner, mover and leaver were each proven by changing nothing but the AD record. The write-up is [chapter 04](https://github.com/noble-antwi/enterprise-iam-lab/blob/main/docs/04-okta-ad-sourced-roles-and-saml.md), the first of the rebuilt, numbered chapters.
+
 ## What is next
 
-- **Rebuild the Okta org**, configured with Terraform this time, so the tenant is a file in the repository rather than a sequence of clicks that cannot be replayed. Repoint the directory agent at the new forest.
+- **Keycloak and Vault:** sign-in with MFA for Vault through Keycloak, then a machine identity for the AI agent with short-lived credentials.
+- **Identity governance:** joiner, mover and leaver driven by an HR source rather than by hand, then privileged access with approvals and recorded sessions.
+- **The Okta org as code**, so the tenant is a file in the repository rather than a sequence of clicks that cannot be replayed.
 - **Phase 5.2 to 5.5:** adaptive, risk-based MFA; device trust and posture; privileged access management; behavioural analytics.
 - **Phase 6:** Entra ID hybrid synchronisation, seamless SSO and Microsoft 365, with federation decisions between Okta and Entra documented as a decision record.
 - Grow the endpoint estate on the homelab side so the identity policies have realistic workstations to protect. The first member workstation, WKS01, is joined and inside policy scope.

@@ -7,6 +7,8 @@ import ChapterIndex from '../../../components/ChapterIndex.astro';
 import Replay from '../../../components/Replay.astro';
 import Visual from '../../../components/visuals/Visual.astro';
 import LabIndex from '../../../components/LabIndex.astro';
+import ProgressTrack from '../../../components/ProgressTrack.astro';
+import { trackFor, progressLabel } from '../../../data/progress';
 import { CHAPTERS } from '../../../data/chapters';
 import { byDateDesc, WORK_CATEGORIES } from '../../../lib/site';
 
@@ -22,6 +24,8 @@ const { work, prev, next } = Astro.props;
 const d = work.data;
 const { Content } = await render(work);
 const hasChapters = Boolean(CHAPTERS[work.id]);
+const track = trackFor(work.id);
+const status = track ? progressLabel(track) : d.statusLabel;
 const pill = d.status === 'complete' ? 'pill-ok' : d.status === 'active' ? 'pill-warn' : 'pill-info';
 
 /* A gallery whose items name a group is shown one group at a time, in the order the groups first appear. */
@@ -49,7 +53,7 @@ const related = d.relatedTags.length
         <p class="lead">{d.summary}</p>
       </div>
       <dl class="work-meta">
-        <div><dt>Status</dt><dd><span class={`pill ${pill}`}>{d.statusLabel}</span></dd></div>
+        <div><dt>Status</dt><dd><span class={`pill ${pill}`}>{status}</span></dd></div>
         <div><dt>Area</dt><dd>{WORK_CATEGORIES[d.category]}</dd></div>
         {d.period && <div><dt>Period</dt><dd>{d.period}</dd></div>}
         {d.role && <div><dt>Role</dt><dd>{d.role}</dd></div>}
@@ -86,7 +90,7 @@ const related = d.relatedTags.length
       </a>
     )}
 
-    {work.id === 'azure-labs' && <LabIndex />}
+    {work.id === 'azure-labs' ? <LabIndex /> : <ProgressTrack work={work.id} />}
 
     <Visual slug={work.id} at="top" />
 

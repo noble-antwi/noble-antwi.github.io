@@ -31,7 +31,7 @@ export interface Scene {
 }
 
 export const ESTATE: { updated: string; zones: Zone[]; hosts: Host[]; links: Link[] } = {
-  updated: '4 November 2026',
+  updated: '27 December 2026',
   zones: [
     { id: 10, name: 'Management',    x: -15, color: 0x7c3aed, css: '#7c3aed', subnet: '192.168.10.0/24' },
     { id: 20, name: 'BlueTeam',      x: -9,  color: 0x14b8a6, css: '#14b8a6', subnet: '192.168.20.0/24' },

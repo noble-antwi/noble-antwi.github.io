@@ -4,12 +4,19 @@ import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import WorkCard from '../../components/WorkCard.astro';
 import EstateDiagram from '../../components/EstateDiagram.astro';
+import BuildingNow from '../../components/BuildingNow.astro';
+import RepoShelf from '../../components/RepoShelf.astro';
 import { WORK_CATEGORIES } from '../../lib/site';
+import { PROJECTS } from '../../data/projects';
+import { repoMeta, repoName } from '../../lib/github';
 
 const work = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
 const counts = Object.fromEntries(Object.keys(WORK_CATEGORIES).map((k) => [k, work.filter((w) => w.data.category === k).length]));
 const NUMBER_WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve'];
 const howMany = NUMBER_WORDS[work.length] ?? String(work.length);
+const meta = await repoMeta();
+const pushedFor = (url?: string) => meta?.[repoName(url) ?? '']?.pushed_at;
+const publicRepos = PROJECTS.flatMap((g) => g.repos).filter((r) => !meta || (meta[r.name] && !meta[r.name].private && !meta[r.name].archived)).length;
 /* every screenshot and diagram that proves something: the case study galleries, the homelab write-ups and the Azure lab pages */
 const evidence = work.reduce((n, w) => n + w.data.gallery.length, 0)
   + BUILDS.reduce((n, b) => n + b.shots.length, 0)
@@ -21,15 +28,17 @@ const evidence = work.reduce((n, w) => n + w.data.gallery.length, 0)
     <header class="page-head">
       <span class="kicker">Work</span>
       <h1 class="display h1">{howMany} projects, each with a repository and a write-up.</h1>
-      <p class="lead">Three long-running labs and a public website for a fictional bank, two cloud builds in progress, three tools, and two graduate assessments. Every case study covers the objective, the architecture, what got built, the decisions behind it, and what is next. Every public repository, grouped by project, is on <a href="/projects/">Projects</a>.</p>
+      <p class="lead">Three long-running labs and a public website for a fictional bank, two cloud builds in progress, three tools, and two graduate assessments. Every case study covers the objective, the architecture, what got built, the decisions behind it, and what is next. What is being built right now comes first, and <a href="#repositories">every public repository</a>, grouped by project, is at the bottom.</p>
     </header>
 
     <div class="stat-strip" style="margin-bottom:2.5rem;">
       <div><strong>{work.length}</strong><span>Case studies</span></div>
       <div><strong>{work.filter((w) => w.data.status === 'active').length}</strong><span>In active build</span></div>
       <div><strong>{evidence}</strong><span>Evidence screenshots</span></div>
-      <div><strong>{work.length}</strong><span>Public repositories</span></div>
+      <div><strong>{publicRepos}</strong><span>Public repositories</span></div>
     </div>
+
+    <BuildingNow variant="page" />
 
     <EstateDiagram />
 
@@ -41,9 +50,11 @@ const evidence = work.reduce((n, w) => n + w.data.gallery.length, 0)
     </div>
 
     <div class="work-list">
-      {work.map((w) => <WorkCard work={w} filterGroup="work" />)}
+      {work.map((w) => <WorkCard work={w} filterGroup="work" pushed={pushedFor(w.data.repo)} />)}
     </div>
     <p class="filter-empty" data-filter-group="work">No projects in this category yet.</p>
+
+    <RepoShelf />
 
     <div class="cta-band">
       <p>The repositories are public and the documentation is written so someone else could rebuild the lab.</p>

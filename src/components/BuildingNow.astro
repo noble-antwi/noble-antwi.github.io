@@ -1,0 +1,117 @@
+---
+/* What is being built right now: every project with a progress track,
+   most recently pushed first, each with its progress and when it last
+   moved. "hero" is the compact list on the home page's first screen;
+   "page" is the row of cards at the top of /work/. The times are the
+   build's snapshot, refreshed in the browser by src/scripts/repo-times.ts. */
+import { getCollection } from 'astro:content';
+import { TRACKS, tally, progressLabel, nextStep } from '../data/progress';
+import { pushedTimes, repoName, shortDate } from '../lib/github';
+
+interface Props { variant?: 'hero' | 'page'; limit?: number }
+const { variant = 'page', limit = TRACKS.length } = Astro.props;
+
+const work = await getCollection('work');
+const pushed = await pushedTimes();
+const rows = TRACKS.map((t) => {
+  const w = work.find((x) => x.id === t.work)!;
+  const repo = repoName(w.data.repo) ?? '';
+  return { t, w, repo, when: pushed[repo] ?? '', ...tally(t), label: progressLabel(t), next: nextStep(t) };
+})
+  .sort((a, b) => b.when.localeCompare(a.when))
+  .slice(0, limit);
+---
+
+{variant === 'hero' ? (
+  <div class="bn-hero" aria-labelledby="bn-hero-h">
+    <div class="bn-hero-top">
+      <span id="bn-hero-h"><i class="bn-dot" aria-hidden="true"></i>Building now</span>
+      <a href="/work/">All work <span aria-hidden="true">→</span></a>
+    </div>
+    <ul>
+      {rows.map((r) => (
+        <li>
+          <a href={`/work/${r.t.work}/`}>
+            <b>{r.t.short}</b>
+            <span class="bn-bar" aria-hidden="true" style={`--n:${r.total}`}>{r.t.steps.map((s) => <i class={`is-${s.state}`}></i>)}</span>
+            <span class="bn-count">{r.built}/{r.total} <em>{r.t.unit[1]}</em></span>
+            <time data-repo-time data-repo={r.repo} datetime={r.when}>{shortDate(r.when)}</time>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+) : (
+  <section class="bn-page" aria-labelledby="bn-page-h">
+    <div class="bn-page-head">
+      <h2 id="bn-page-h"><i class="bn-dot" aria-hidden="true"></i>Building now</h2>
+      <span>most recently updated first</span>
+    </div>
+    <ul class="bn-cards">
+      {rows.map((r) => (
+        <li>
+          <a href={`/work/${r.t.work}/`} style={`--c: var(--c-${r.w.data.category})`}>
+            <span class="bn-k">{r.t.short}</span>
+            <span class="bn-big"><strong>{r.built}</strong> of {r.total} {r.t.unit[1]} {r.t.doneWord ?? 'built'}</span>
+            <span class="bn-bar" aria-hidden="true" style={`--n:${r.total}`}>{r.t.steps.map((s) => <i class={`is-${s.state}`}></i>)}</span>
+            {r.next && <span class="bn-next"><b>{r.next.state === 'running' ? 'Now' : 'Next'}</b>{r.next.title}</span>}
+            <time data-repo-time data-repo={r.repo} data-prefix="updated " datetime={r.when}>{r.when ? `updated ${shortDate(r.when)}` : ''}</time>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}
+
+<script>
+  import { startRepoTimes } from '../scripts/repo-times';
+  startRepoTimes();
+</script>
+
+<style>
+  .bn-dot { display: inline-block; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--ok); margin-right: 0.5rem; vertical-align: 0.05em; box-shadow: 0 0 0 0 var(--ok); animation: bn-ping 2s ease-out infinite; }
+  @keyframes bn-ping { 70% { box-shadow: 0 0 0 6px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
+
+  .bn-bar { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 2px; align-items: center; }
+  .bn-bar i { height: 0.5rem; border-radius: 2px; background: var(--line); }
+  .bn-bar i.is-built { background: var(--ok); }
+  .bn-bar i.is-running { background: var(--warn); }
+
+  /* the home page's first screen */
+  .bn-hero { margin-top: 1.4rem; max-width: 32rem; border: 1px solid var(--line-2); border-radius: 14px; background: color-mix(in srgb, var(--paper) 88%, transparent); padding: 0.7rem 0.9rem 0.35rem; pointer-events: auto; }
+  .bn-hero-top { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; font: 500 0.66rem var(--font-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-3); }
+  .bn-hero-top a { color: var(--accent-ink, var(--accent)); text-decoration: none; letter-spacing: 0.08em; }
+  .bn-hero-top a:hover { text-decoration: underline; }
+  .bn-hero ul { list-style: none; margin: 0.35rem 0 0; padding: 0; }
+  .bn-hero li + li { border-top: 1px solid var(--line); }
+  .bn-hero li a { display: grid; grid-template-columns: minmax(0, 9.5rem) minmax(4rem, 1fr) auto 5.6rem; gap: 0.75rem; align-items: center; padding: 0.42rem 0; color: var(--ink); text-decoration: none; font-size: 0.88rem; }
+  .bn-hero li a:hover b { color: var(--accent-ink, var(--accent)); }
+  .bn-hero b { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bn-hero .bn-count { font: 600 0.76rem var(--font-mono); color: var(--ink-2); white-space: nowrap; }
+  .bn-hero .bn-count em { font-style: normal; font-weight: 400; color: var(--ink-3); }
+  .bn-hero time { font: 0.72rem var(--font-mono); color: var(--ink-3); text-align: right; white-space: nowrap; }
+  .bn-hero time[data-age='hot'] { color: var(--ok); }
+  @media (max-width: 720px) {
+    .bn-hero { margin-top: 1rem; padding: 0.55rem 0.75rem 0.25rem; }
+    .bn-hero li a { grid-template-columns: minmax(0, 1fr) 4.5rem auto; gap: 0.6rem; padding: 0.32rem 0; font-size: 0.84rem; }
+    .bn-hero .bn-count em, .bn-hero time { display: none; }
+  }
+  @media (max-width: 720px) and (max-height: 700px) { .bn-hero li:nth-child(n + 3) { display: none; } }
+
+  /* the top of /work/ */
+  .bn-page { margin: 0 0 2.5rem; }
+  .bn-page-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; margin-bottom: 0.8rem; }
+  .bn-page-head h2 { margin: 0; font: 500 0.72rem var(--font-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-3); }
+  .bn-page-head span { font: 0.72rem var(--font-mono); color: var(--ink-3); }
+  .bn-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1rem; }
+  .bn-cards a { height: 100%; display: flex; flex-direction: column; gap: 0.6rem; padding: 1rem 1.1rem 0.9rem; border: 1px solid var(--line-2); border-top: 3px solid var(--c); border-radius: var(--radius); background: var(--paper); color: var(--ink); text-decoration: none; transition: box-shadow 0.2s, transform 0.2s; }
+  .bn-cards a:hover { box-shadow: var(--shadow); transform: translateY(-2px); }
+  .bn-k { font: 600 0.7rem var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--c); }
+  .bn-big { font-size: 0.92rem; color: var(--ink-2); }
+  .bn-big strong { font-family: var(--font-display); font-weight: 800; font-size: 1.7rem; letter-spacing: -0.03em; color: var(--ink); margin-right: 0.15rem; }
+  .bn-next { font-size: 0.86rem; line-height: 1.45; color: var(--ink-2); flex: 1; }
+  .bn-next b { display: block; font: 600 0.62rem var(--font-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 0.2rem; }
+  .bn-cards time { font: 0.72rem var(--font-mono); color: var(--ink-3); }
+  .bn-cards time[data-age='hot'] { color: var(--ok); }
+  @media (prefers-reduced-motion: reduce) { .bn-dot { animation: none; } .bn-cards a { transition: none; } .bn-cards a:hover { transform: none; } }
+</style>

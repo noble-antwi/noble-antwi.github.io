@@ -5,9 +5,8 @@ import Mark from './Mark.astro';
 const path = Astro.url.pathname;
 const items = [
   { href: '/work/', label: 'Work', match: /^\/work/ },
-  { href: '/projects/', label: 'Projects', match: /^\/projects/ },
-  { href: '/writing/', label: 'Writing', match: /^\/writing|^\/(lab-notes|learning|project-update|cloud-security|til)\// },
-  { href: '/case-files/', label: 'Case files', match: /^\/case-files/ },
+  /* Case files and every repository live inside Writing and Work; the footer still links them directly. */
+  { href: '/writing/', label: 'Writing', match: /^\/writing|^\/case-files|^\/(lab-notes|learning|project-update|cloud-security|til|perspective)\// },
   { href: '/about/', label: 'About', match: /^\/about/ },
   { href: '/credentials/', label: 'Credentials', match: /^\/credentials/ },
   { href: '/now/', label: 'Now', match: /^\/now/ },

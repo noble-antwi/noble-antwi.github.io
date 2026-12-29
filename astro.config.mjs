@@ -10,7 +10,8 @@ export default defineConfig({
   // Jekyll-era post URLs were shaped. Nothing that Google has indexed breaks.
   build: { format: 'preserve' },
   trailingSlash: 'ignore',
-  integrations: [sitemap()],
+  // /projects/ only redirects to /work/#repositories, so it stays out of the sitemap.
+  integrations: [sitemap({ filter: (page) => !/\/projects\/?$/.test(page) })],
   markdown: {
     rehypePlugins: [rehypeFigures],
     shikiConfig: {

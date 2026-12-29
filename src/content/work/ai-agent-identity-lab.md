@@ -7,7 +7,7 @@ heroAlt: "A terminal showing the agent's answer about one address in the lab, bu
 teaser: "AI agents given what a bank gives people: their own identity, least access proven by refusals, and an audit trail with their name on it."
 category: identity
 status: active
-statusLabel: "Project 1 of 11 complete"
+statusLabel: "1 of 11 projects complete"
 order: 15
 featured: true
 period: "October 2026 to present"

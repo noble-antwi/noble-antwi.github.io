@@ -1,0 +1,77 @@
+---
+/* A long-running project at a glance: one cell per step, filled when the
+   step is built, and the list of steps beside it. Drawn from
+   src/data/progress.ts, the same source as the home page's "Building now". */
+import { trackFor, tally } from '../data/progress';
+
+interface Props { work: string }
+const t = trackFor(Astro.props.work);
+if (!t) return;
+const { built, running, planned, total } = tally(t);
+const pad = (n: number) => String(n).padStart(2, '0');
+const words = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
+const say = (n: number) => words[n] ?? String(n);
+const head = [`${built} ${t.doneWord ?? 'built'}`, running > 0 ? `${running} in progress` : '', `${planned} to go`].filter(Boolean).join(', ');
+const stateLabel = { built: t.builtLabel, running: 'In progress', planned: 'Planned' } as const;
+---
+
+<section class="ptrack" aria-labelledby="ptrack-h">
+  <div class="ptrack-head">
+    <div>
+      <span class="kicker">Where it stands</span>
+      <h2 class="display h2" id="ptrack-h">{head}.</h2>
+    </div>
+    <p>{total} {t.unit[1]}, in the order they are built. A filled cell is done and proved; open any of them for the write-up.</p>
+  </div>
+
+  <ol class="ptrack-cells" style={`--n:${total};--m:${Math.min(total, 10)}`} aria-hidden="true">
+    {t.steps.map((s, i) => <li class={`is-${s.state}`} title={`${pad(i + 1)} ${s.title} (${stateLabel[s.state].toLowerCase()})`}>{pad(i + 1)}</li>)}
+  </ol>
+  <p class="ptrack-key"><span class="k is-built"></span>{t.builtLabel} {running > 0 && <><span class="k is-running"></span>In progress </>}<span class="k is-planned"></span>Planned</p>
+
+  <ol class="ptrack-list">
+    {t.steps.map((s, i) => (
+      <li class={`is-${s.state}`}>
+        <span class="n">{pad(i + 1)}</span>
+        {s.href
+          ? <a href={s.href} {...(s.href.startsWith('http') ? { target: '_blank', rel: 'noopener' } : {})}>{s.title}{s.href.startsWith('http') && <span aria-hidden="true"> ↗</span>}</a>
+          : <span class="t">{s.title}</span>}
+        <span class="st">{stateLabel[s.state]}</span>
+      </li>
+    ))}
+  </ol>
+</section>
+
+<style>
+  .ptrack { margin: 0 0 3.5rem; }
+  .ptrack-head { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 1rem 3rem; align-items: end; margin-bottom: 1.4rem; }
+  .ptrack-head .kicker { display: block; margin-bottom: 0.5rem; }
+  .ptrack-head h2 { margin: 0; }
+  .ptrack-head p { margin: 0; color: var(--ink-2); font-size: 0.98rem; line-height: 1.6; }
+
+  .ptrack-cells { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 0.3rem; }
+  .ptrack-cells li { display: grid; place-items: center; height: 2.3rem; border-radius: var(--radius-sm); font: 600 0.72rem/1 var(--font-mono); border: 1px solid var(--line); color: var(--ink-3); }
+  .ptrack-cells .is-built { background: var(--ok); border-color: var(--ok); color: var(--paper); }
+  .ptrack-cells .is-running { border: 2px solid var(--warn); color: var(--warn); background: var(--warn-soft); }
+  .ptrack-key { margin: 0.7rem 0 1.6rem; font: 500 0.7rem/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.5rem; }
+  .ptrack-key .k { width: 0.75rem; height: 0.75rem; border-radius: 3px; border: 1px solid var(--line-2); display: inline-block; margin-left: 0.8rem; }
+  .ptrack-key .k:first-child { margin-left: 0; }
+  .ptrack-key .k.is-built { background: var(--ok); border-color: var(--ok); }
+  .ptrack-key .k.is-running { background: var(--warn-soft); border: 2px solid var(--warn); }
+
+  .ptrack-list { list-style: none; margin: 0; padding: 0; columns: 2 22rem; column-gap: 2.5rem; }
+  .ptrack-list li { break-inside: avoid; display: grid; grid-template-columns: 1.8rem 1fr auto; gap: 0.6rem; align-items: baseline; padding: 0.45rem 0; border-top: 1px solid var(--line); font-size: 0.92rem; }
+  .ptrack-list .n { font: 500 0.74rem var(--font-mono); color: var(--ink-3); }
+  .ptrack-list a { color: var(--ink); text-decoration: none; }
+  .ptrack-list a:hover { color: var(--accent-ink, var(--accent)); text-decoration: underline; }
+  .ptrack-list .t { color: var(--ink-2); }
+  .ptrack-list .st { font: 500 0.64rem var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); white-space: nowrap; }
+  .ptrack-list .is-built .st { color: var(--ok); }
+  .ptrack-list .is-running .st { color: var(--warn); }
+  .ptrack-list .is-planned .t { color: var(--ink-3); }
+
+  @media (max-width: 760px) {
+    .ptrack-head { grid-template-columns: 1fr; }
+    .ptrack-cells { grid-template-columns: repeat(var(--m), minmax(0, 1fr)); }
+  }
+</style>

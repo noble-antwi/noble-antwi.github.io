@@ -1,7 +1,10 @@
 ---
 /* How the projects relate: one fictional bank built in three tiers, plus the
-   cloud tooling that stands on its own. Anything not yet built is drawn
-   dashed and labelled planned, so the picture never overstates the estate. */
+   cloud work that stands on its own. Anything not yet built is drawn
+   dashed and labelled planned, so the picture never overstates the estate.
+   Every box is a link to its case study. */
+import { trackFor, progressLabel } from '../data/progress';
+const azure = trackFor('azure-labs');
 ---
 
 <figure class="estate" aria-labelledby="est-title">
@@ -10,8 +13,8 @@
     <desc id="est-desc">
       Biira Bank is built in three tiers. A public website on Cloudflare's edge, an identity estate of
       Active Directory federated to Okta and Entra ID, and the segmented network underneath both. Three
-      cloud tools sit outside the bank: a posture dashboard for AWS and Azure, a cost optimiser, and an
-      identity job scout.
+      cloud projects sit outside the bank: the Azure labs, each built twice, a posture dashboard for AWS
+      and Azure, a cost optimiser, and an identity job scout.
     </desc>
 
     <defs>
@@ -27,76 +30,84 @@
     </g>
 
     {/* public tier */}
-    <g class="tier web" style="--t:var(--c-cloud);--d:0s">
+    <a href="/work/biirabank-web/"><g class="tier web" style="--t:var(--c-cloud);--d:0s">
       <rect x="44" y="62" width="764" height="116" rx="10" />
       <text x="68" y="90" class="k">Public tier</text>
       <text x="68" y="116" class="h">biirabank.com</text>
       <text x="68" y="140" class="p">Static site on Cloudflare Workers. Strict transport, security headers,</text>
       <text x="68" y="158" class="p">no client-side scripting. Graded F to A+ by an independent checker.</text>
       <g class="chip"><rect x="606" y="96" width="180" height="26" rx="13" /><text x="696" y="113" class="c">What the internet can reach</text></g>
-    </g>
+    </g></a>
 
     <path class="link dashed" d="M426 178 L426 210" marker-end="url(#e-ar)" style="--d:0.3s" />
     <text x="438" y="198" class="s">sign-in hands off to Okta, planned</text>
 
     {/* identity */}
-    <g class="tier idn" style="--t:var(--c-identity);--d:0.2s">
+    <a href="/work/enterprise-iam-lab/"><g class="tier idn" style="--t:var(--c-identity);--d:0.2s">
       <rect x="44" y="212" width="764" height="126" rx="10" />
       <text x="68" y="240" class="k">Identity estate</text>
       <text x="68" y="266" class="h">corp.biirabank.com</text>
       <text x="68" y="290" class="p">Active Directory with a tiered admin model, federated to Okta and</text>
       <text x="68" y="308" class="p">Microsoft Entra ID. Conditional access by network zone, graduated MFA.</text>
-      <text x="68" y="326" class="p sm">Forest rebuilt from a decision record. The Okta org is being rebuilt with Terraform.</text>
+      <text x="68" y="326" class="p sm">Forest rebuilt from a decision record. Okta now takes its people and roles from it.</text>
       <g class="chip"><rect x="606" y="252" width="180" height="26" rx="13" /><text x="696" y="269" class="c">Who may reach what</text></g>
-    </g>
+    </g></a>
 
     <path class="link" d="M426 338 L426 370" marker-end="url(#e-ar)" style="--d:0.4s" />
     <text x="438" y="358" class="s">runs on</text>
 
     {/* network */}
-    <g class="tier net" style="--t:var(--c-detection);--d:0.4s">
+    <a href="/work/enterprise-security-homelab/"><g class="tier net" style="--t:var(--c-detection);--d:0.4s">
       <rect x="44" y="372" width="764" height="110" rx="10" />
       <text x="68" y="400" class="k">Network and detection</text>
       <text x="68" y="426" class="h">Six VLANs behind one default-deny firewall</text>
-      <text x="68" y="450" class="p">Proxmox on a trunk port, a Wazuh SIEM with three agents, a Greenbone</text>
+      <text x="68" y="450" class="p">Proxmox on a trunk port, a Wazuh SIEM with seven agents, a Greenbone</text>
       <text x="68" y="468" class="p">scanner whose identity holds nothing on the domain.</text>
       <g class="chip"><rect x="606" y="412" width="180" height="26" rx="13" /><text x="696" y="429" class="c">What everything stands on</text></g>
-    </g>
+    </g></a>
 
-    {/* cloud tooling */}
+    {/* cloud work beside the bank */}
     <g class="frame alt">
       <rect x="864" y="36" width="356" height="462" rx="14" />
-      <text x="888" y="24" class="lab">Cloud tooling, built to stand alone</text>
+      <text x="888" y="24" class="lab">Cloud, built to stand alone</text>
     </g>
 
-    <g class="tool" style="--t:var(--c-assessment);--d:0.6s">
-      <rect x="888" y="62" width="308" height="116" rx="10" />
-      <text x="910" y="90" class="k">Posture</text>
-      <text x="910" y="116" class="h sm">Cloud Security Posture Dashboard</text>
-      <text x="910" y="140" class="p">Terraform plants the misconfiguration,</text>
-      <text x="910" y="158" class="p">Prowler and ScoutSuite find it.</text>
-    </g>
+    <a href="/work/azure-labs/"><g class="tool now" style="--t:var(--c-cloud);--d:0.6s">
+      <rect x="888" y="58" width="308" height="98" rx="10" />
+      <text x="910" y="82" class="k">Azure · {azure ? progressLabel(azure) : 'in progress'}</text>
+      <text x="910" y="106" class="h sm">Azure Labs</text>
+      <text x="910" y="126" class="p">Twenty labs, each built by hand in the</text>
+      <text x="910" y="143" class="p">portal, then again as Bicep.</text>
+    </g></a>
 
-    <g class="tool" style="--t:var(--c-assessment);--d:0.7s">
-      <rect x="888" y="196" width="308" height="116" rx="10" />
-      <text x="910" y="224" class="k">Cost</text>
-      <text x="910" y="250" class="h sm">AWS Cost Optimizer</text>
-      <text x="910" y="274" class="p">A read-only command line tool that</text>
-      <text x="910" y="292" class="p">names the waste and never touches it.</text>
-    </g>
+    <a href="/work/cloud-security-posture-dashboard/"><g class="tool" style="--t:var(--c-assessment);--d:0.7s">
+      <rect x="888" y="168" width="308" height="98" rx="10" />
+      <text x="910" y="192" class="k">Posture · AWS and Azure</text>
+      <text x="910" y="216" class="h sm">Posture Dashboard</text>
+      <text x="910" y="236" class="p">Terraform plants the misconfiguration,</text>
+      <text x="910" y="253" class="p">Prowler and ScoutSuite find it.</text>
+    </g></a>
 
-    <g class="tool" style="--t:var(--c-assessment);--d:0.8s">
-      <rect x="888" y="330" width="308" height="116" rx="10" />
-      <text x="910" y="358" class="k">Identity careers</text>
-      <text x="910" y="384" class="h sm">IAM Job Scout</text>
-      <text x="910" y="408" class="p">Collects identity roles, scores them,</text>
-      <text x="910" y="426" class="p">and reports on the market it sees.</text>
-    </g>
+    <a href="/work/aws-cost-optimizer/"><g class="tool" style="--t:var(--c-assessment);--d:0.8s">
+      <rect x="888" y="278" width="308" height="98" rx="10" />
+      <text x="910" y="302" class="k">Cost</text>
+      <text x="910" y="326" class="h sm">AWS Cost Optimizer</text>
+      <text x="910" y="346" class="p">A read-only command line tool that</text>
+      <text x="910" y="363" class="p">names the waste and never touches it.</text>
+    </g></a>
+
+    <a href="/work/iam-job-scout/"><g class="tool" style="--t:var(--c-assessment);--d:0.9s">
+      <rect x="888" y="388" width="308" height="98" rx="10" />
+      <text x="910" y="412" class="k">Identity careers</text>
+      <text x="910" y="436" class="h sm">IAM Job Scout</text>
+      <text x="910" y="456" class="p">Collects identity roles, scores them,</text>
+      <text x="910" y="473" class="p">and reports on the market it sees.</text>
+    </g></a>
   </svg>
 
   <figcaption>
-    One bank in three tiers, and the cloud tools beside it. Every tier has a case study, a repository and its
-    evidence. Anything dashed is planned rather than built.
+    One bank in three tiers, and the cloud work beside it. Every box opens its case study, with a repository and
+    its evidence. Anything dashed is planned rather than built.
   </figcaption>
 </figure>
 
@@ -117,6 +128,10 @@
   .estate .s { font-family: var(--font-mono); font-size: 10px; fill: var(--ink-3); }
   .estate .c { font-family: var(--font-mono); font-size: 9.5px; fill: var(--t); text-anchor: middle; }
   .estate .chip rect { fill: none; stroke: var(--t); stroke-width: 1; opacity: 0.6; }
+  .estate a { cursor: pointer; }
+  .estate a:hover .tier > rect, .estate a:hover .tool > rect, .estate a:focus-visible .tier > rect, .estate a:focus-visible .tool > rect { stroke-width: 2.4; fill: color-mix(in srgb, var(--t) 6%, var(--paper)); }
+  .estate a:hover .h, .estate a:focus-visible .h { text-decoration: underline; }
+  .estate .tool.now > rect { stroke-width: 2; }
 
   .estate .link { fill: none; stroke: var(--ink-3); stroke-width: 1.4; }
   .estate .link.dashed { stroke-dasharray: 5 4; }
