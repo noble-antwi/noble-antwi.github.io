@@ -1,6 +1,8 @@
 ---
 import Base from '../../layouts/Base.astro';
 const updated = 'December 2026';
+/* Course progress moves every week: change the number and the date together. */
+const AZ104 = { pct: 82, asOf: '29 December' };
 
 /* The lab repositories, with the time of each one's last push. The build
    takes a snapshot so the list works without JavaScript; the page then
@@ -61,7 +63,7 @@ LABS.sort((a, b) => (pushed[b.repo] ?? '').localeCompare(pushed[a.repo] ?? ''));
       <div>
         <h3>Studying</h3>
         <ul>
-          <li>AZ-104 Azure Administrator. The prep course is at 93% and the exam is next; the labs above are how I make it stick.</li>
+          <li>AZ-104 Azure Administrator. After working through a first prep course on Udemy, I am now taking Adrian Cantrill's AZ-104 course, and I am {AZ104.pct}% of the way through it as of {AZ104.asOf}. The labs above are how I make it stick.</li>
           <li>SC-200 Security Operations Analyst. I am 89% of the way through the prep course.</li>
           <li>Practical SOC Analyst with TCM Security. I am 40% into SOC 101 and working through the investigation labs.</li>
         </ul>
