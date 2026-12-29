@@ -114,14 +114,13 @@ Twenty things are built and proven, in four areas. Each has its own write-up, wi
 
 ## What is next
 
-- Bring CA01 into the SIEM with a Wazuh agent and Sysmon, so every certificate issued and every change to the CA is recorded centrally. Give each LDAPS consumer outside VLAN 50 TCP 636 to the domain controller only, recorded in the rule register as it arrives.
-- Harden DC01 and ADM01 against their CIS baselines (both 26%), re-run the assessment and record the delta.
-- Keep the remediation loop turning. TLS on WKS01 was the first finding closed; the next pass extends the same pattern to servers and the domain controller once they are assessed, starting with an unauthenticated scan of DC01, because there is no least-privilege way to credential-scan a domain controller.
-- Track findings from open to closed in DefectDojo, now that the condition set for adopting it, three reports and one closed finding, has been met.
-- A retention policy for the new archive index, sized from the growth measured on the first day rather than an estimate.
-- Write the BLUETEAM, DEVOPS and MONITORING rulesets. The BlueTeam one is driven by the traffic SCAN01 actually needs, and the DevOps one starts with `DEV-01`, the rule that lets APP01's agent report to SIEM01.
-- Close the scanner's password debt: VAULT01 issuing a short-lived credential per scan, retiring the non-expiring password that is currently recorded as a tracked exception.
-- Finish VAULT01: retire the root token, and let the AI agent trade its Keycloak token for a short-lived, read-only SIEM credential, retiring a static password.
-- Put applications behind IDP01, each with its own scoped firewall rule, and send Keycloak's events to Wazuh so failed sign-ins on the identity provider are watched alongside the domain controller's.
-- Rebuild MON01 and ANS01 as Proxmox guests.
-- Scope Tailscale to close hardening item H-02, and build PAW01, a dedicated administrative workstation, to close H-01.
+This is the part I look forward to most. Here is what I am building next, roughly in the order I plan to do it:
+
+- **Finishing the firewall.** Three networks still need their default-deny rulesets: BlueTeam, DevOps and Monitoring. I am writing each one from the traffic the machines there actually send, so every rule has a reason I can point to.
+- **Signing in to Vault through Keycloak, with MFA.** It is the next step in tying the bank's identity systems together, and the one I am most curious to see working end to end.
+- **Credentials that expire in minutes.** I want Vault handing the AI agent and the scanner short-lived credentials, so neither of them ever holds a password worth stealing.
+- **Hardening against the CIS benchmarks, and proving it.** I captured each machine's baseline score on the day it joined, so I can show how far it moved rather than just say I hardened it.
+- **Keeping the find, fix, prove loop turning.** The first finding is closed and proved. Next I take the same approach to the servers and the domain controller, and track every finding from open to closed in DefectDojo.
+- **Giving Wazuh more to see.** One host and one rule at a time, starting with the identity systems, with a retention plan for the archive sized from what I actually measured.
+- **A proper admin workstation.** A dedicated machine for administration, so the keys to the bank are only ever used from one place.
+- **MON01 and ANS01, back as Proxmox guests.** Monitoring returns, and every host gets configured from code, so I can rebuild any server the same way twice.

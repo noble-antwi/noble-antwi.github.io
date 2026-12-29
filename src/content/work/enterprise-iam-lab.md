@@ -123,13 +123,13 @@ So version two starts from a decision record, `ADR-001`, written before anything
 
 What this cost, honestly: every member machine lost its domain membership and has to rejoin, and the Okta directory agent points at a domain that no longer exists. What it bought: a directory rebuilt to a scripted baseline, a namespace that does not collide with the public site, and a written reason for both.
 
-**December 2026: a new Okta org, fed by the new forest.** The directory agent now runs against `corp.biirabank.com` with delegated authentication, so the password stays in Active Directory. A pilot of eight personas is imported from one OU, role groups fill themselves by rule from each person's job title, and a SAML application sends the SIEM only its own roles. Joiner, mover and leaver were each proven by changing nothing but the AD record. The write-up is [chapter 04](https://github.com/noble-antwi/enterprise-iam-lab/blob/main/docs/04-okta-ad-sourced-roles-and-saml.md), the first of the rebuilt, numbered chapters.
+**December 2026: a new Okta org, fed by the new forest.** I set up a fresh Okta org and pointed the directory agent at `corp.biirabank.com`, with delegated authentication so every password stays in Active Directory. Eight personas came across from one OU, their role groups fill themselves by rule from each person's job title, and a SAML application hands the SIEM only the roles that belong to it. The moment I enjoyed most was proving joiner, mover and leaver by changing nothing but the AD record and watching access follow. I wrote it all up as [chapter 04](https://github.com/noble-antwi/enterprise-iam-lab/blob/main/docs/04-okta-ad-sourced-roles-and-saml.md), the first of the rebuilt, numbered chapters.
 
 ## What is next
 
-- **Keycloak and Vault:** sign-in with MFA for Vault through Keycloak, then a machine identity for the AI agent with short-lived credentials.
-- **Identity governance:** joiner, mover and leaver driven by an HR source rather than by hand, then privileged access with approvals and recorded sessions.
-- **The Okta org as code**, so the tenant is a file in the repository rather than a sequence of clicks that cannot be replayed.
-- **Phase 5.2 to 5.5:** adaptive, risk-based MFA; device trust and posture; privileged access management; behavioural analytics.
-- **Phase 6:** Entra ID hybrid synchronisation, seamless SSO and Microsoft 365, with federation decisions between Okta and Entra documented as a decision record.
+- **Keycloak and Vault.** Next I sign in to Vault through Keycloak with MFA, then give the AI agent a machine identity of its own, with credentials that expire in minutes.
+- **Identity governance.** I want joiner, mover and leaver driven by an HR source instead of by me, and after that privileged access with approvals and recorded sessions.
+- **The Okta org as code**, so the whole tenant lives in the repository and I can rebuild it from a file rather than from memory.
+- **Stronger sign-in where it matters.** Adaptive, risk-based MFA and device trust, so the bank asks for more proof only when something about a sign-in looks unusual.
+- **Entra ID alongside Okta.** Hybrid sync, seamless SSO and Microsoft 365. Before I build it, I will write down how Okta and Entra share the work in a decision record, the same way the new forest started.
 - Grow the endpoint estate on the homelab side so the identity policies have realistic workstations to protect. The first member workstation, WKS01, is joined and inside policy scope.

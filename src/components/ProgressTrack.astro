@@ -21,7 +21,7 @@ const stateLabel = { built: t.builtLabel, running: 'In progress', planned: 'Plan
       <span class="kicker">Where it stands</span>
       <h2 class="display h2" id="ptrack-h">{head}.</h2>
     </div>
-    <p>{total} {t.unit[1]}, in the order they are built. A filled cell is done and proved; open any of them for the write-up.</p>
+    <p>Every {t.unit[0]} I have set myself here, in the order I am building them. A filled cell means I built it and proved it works; open any of them to see how.</p>
   </div>
 
   <ol class="ptrack-cells" style={`--n:${total};--m:${Math.min(total, 10)}`} aria-hidden="true">
