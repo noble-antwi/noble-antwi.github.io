@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="640" viewBox="0 0 680 640" role="img" aria-labelledby="t d">
+  <title id="t">Where everything lives: Active Directory, Okta and the Wazuh dashboard</title>
+  <desc id="d">Inside the lab network, DC01 holds Active Directory, where each person's job title is set, and the Okta AD agent, which reads AD over LDAPS and talks to Okta over outbound HTTPS only. In the cloud, the Okta org imports the people, fills role groups by rule on job title, and signs people in by asking AD to check their password. A SAML application sends the Wazuh dashboard on SIEM01 only the person's APP-Wazuh roles, which the dashboard maps to its own roles.</desc>
+  <style>
+    .bg { fill: #f7f8fa; }
+    .zone { fill: #ffffff; stroke: #d5dae3; stroke-width: 1.2; stroke-dasharray: 4 4; }
+    .box { fill: #ffffff; stroke: #c3cad6; stroke-width: 1.3; }
+    .box.ad { stroke: #1d4ed8; stroke-width: 1.7; }
+    .box.okta { stroke: #6d28d9; stroke-width: 1.7; }
+    .box.siem { stroke: #b45309; stroke-width: 1.7; }
+    .zl { font-family: 'JetBrains Mono', Consolas, monospace; font-size: 11px; letter-spacing: 1.4px; text-transform: uppercase; fill: #5f646d; }
+    .n { font-family: Inter, system-ui, sans-serif; font-size: 15px; font-weight: 600; fill: #16181d; }
+    .s { font-family: Inter, system-ui, sans-serif; font-size: 12.5px; fill: #4a4f58; }
+    .m { font-family: 'JetBrains Mono', Consolas, monospace; font-size: 12px; fill: #4a4f58; }
+    .w { fill: none; stroke: #6b7280; stroke-width: 1.8; }
+    .step { fill: #16181d; }
+    .stept { font-family: Inter, system-ui, sans-serif; font-size: 12px; font-weight: 700; fill: #ffffff; text-anchor: middle; }
+    .wl { font-family: Inter, system-ui, sans-serif; font-size: 12px; fill: #16181d; }
+  </style>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" fill="#6b7280"/></marker></defs>
+  <rect class="bg" width="680" height="640" />
+
+  <!-- Lab network -->
+  <rect class="zone" x="20" y="20" width="640" height="190" rx="14" />
+  <text class="zl" x="40" y="46">The lab network · corp.biirabank.com</text>
+  <rect class="box ad" x="40" y="62" width="285" height="130" rx="10" />
+  <text class="n" x="58" y="90">Active Directory on DC01</text>
+  <text class="s" x="58" y="112">The HR system of the lab: title,</text>
+  <text class="s" x="58" y="130">department, employment type</text>
+  <text class="m" x="58" y="156">OU=Okta Pilot · 8 people</text>
+  <text class="m" x="58" y="176">passwords stay here</text>
+  <rect class="box" x="355" y="62" width="285" height="130" rx="10" />
+  <text class="n" x="373" y="90">Okta AD agent</text>
+  <text class="s" x="373" y="112">Okta's messenger inside the network</text>
+  <text class="m" x="373" y="138">reads AD over LDAPS (636)</text>
+  <text class="m" x="373" y="158">outbound HTTPS only</text>
+  <text class="m" x="373" y="178">runs as OktaService</text>
+  <path class="w" d="M325 127 H353" marker-end="url(#a)" />
+
+  <!-- Okta -->
+  <rect class="zone" x="20" y="250" width="640" height="170" rx="14" />
+  <text class="zl" x="40" y="276" fill="#6d28d9">The cloud · Okta org</text>
+  <rect class="box okta" x="40" y="292" width="285" height="110" rx="10" />
+  <text class="n" x="58" y="320">Import and sign-in</text>
+  <text class="s" x="58" y="342">Imports people hourly, read-only</text>
+  <text class="s" x="58" y="360">Asks AD to check every password</text>
+  <text class="s" x="58" y="378">MFA with Okta Verify</text>
+  <rect class="box okta" x="355" y="292" width="285" height="110" rx="10" />
+  <text class="n" x="373" y="320">Role groups, filled by rule</text>
+  <text class="m" x="373" y="344">title equals "SOC Analyst I"</text>
+  <text class="m" x="373" y="364">→ APP-Wazuh-Analyst-T1</text>
+  <text class="s" x="373" y="386">Five groups, one per role</text>
+  <path class="w" d="M325 347 H353" marker-end="url(#a)" />
+  <path class="w" d="M497 192 V290" marker-end="url(#a)" />
+
+  <!-- SIEM -->
+  <rect class="zone" x="20" y="460" width="640" height="160" rx="14" />
+  <text class="zl" x="40" y="486" fill="#b45309">The lab network · SIEM01</text>
+  <rect class="box siem" x="40" y="502" width="600" height="98" rx="10" />
+  <text class="n" x="58" y="530">Wazuh dashboard, a SAML application</text>
+  <text class="s" x="58" y="552">Receives one attribute, Roles, holding only the person's APP-Wazuh- groups,</text>
+  <text class="s" x="58" y="570">and maps each to a native role: read-only analyst, detection engineer, admin</text>
+  <text class="m" x="58" y="590">keeps no user list of its own</text>
+  <path class="w" d="M497 402 V500" marker-end="url(#a)" />
+
+  <!-- step markers -->
+  <circle class="step" cx="471" cy="241" r="11" /><text class="stept" x="471" y="245">1</text>
+  <text class="wl" x="507" y="245">import</text>
+  <circle class="step" cx="340" cy="318" r="11" /><text class="stept" x="340" y="322">2</text>
+  <circle class="step" cx="471" cy="451" r="11" /><text class="stept" x="471" y="455">3</text>
+  <text class="wl" x="507" y="455">signed SAML assertion</text>
+</svg>
