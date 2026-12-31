@@ -52,7 +52,7 @@ export const TRACKS: Track[] = [
       { title: 'IDP01: Keycloak signing staff and the AI agent in', state: 'built', href: `${HL}/idp01-identity-provider/` },
       { title: 'VAULT01: secrets behind three of five key shares', state: 'built', href: `${HL}/vault01-secrets/` },
       { title: 'Okta single sign-on for the SIEM, roles from Active Directory', state: 'built', href: '/lab-notes/2026/12/29/my-siem-keeps-no-users.html' },
-      { title: 'Vault sign-in detections proven, on an analyst dashboard', state: 'built', href: `${GH}/enterprise-security-homelab/blob/main/docs/25-vault-detections-and-identity-dashboard.md` },
+      { title: 'Vault sign-in detections proven, on an analyst dashboard', state: 'built', href: '/lab-notes/2026/12/30/the-wrong-username-nobody-saw.html' },
       { title: 'Default-deny rulesets for the last three networks', state: 'running' },
       { title: 'Keycloak sign-in with MFA for Vault', state: 'planned' },
       { title: 'Short-lived credentials for the AI agent', state: 'planned' },

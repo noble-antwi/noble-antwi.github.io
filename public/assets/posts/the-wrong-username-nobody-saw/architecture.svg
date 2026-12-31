@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="660" viewBox="0 0 680 660" role="img" aria-labelledby="t d">
+  <title id="t">How a Vault sign-in becomes an alert and a dashboard tile</title>
+  <desc id="d">On VAULT01, Vault writes one audit line for every request and every response, with secrets replaced by fingerprints. The Wazuh agent ships each line to SIEM01. There a family of rules decides what it means: a silent base rule claims every line, a failed sign-in rule and a successful sign-in rule build on it, and counting rules raise password guessing and a sign-in after repeated failures. The results feed the Vault identity activity dashboard, with four tiles and a table of recent events.</desc>
+  <style>
+    .bg { fill: #f7f8fa; }
+    .zone { fill: #ffffff; stroke: #d5dae3; stroke-width: 1.2; stroke-dasharray: 4 4; }
+    .box { fill: #ffffff; stroke: #c3cad6; stroke-width: 1.3; }
+    .box.vault { stroke: #0f766e; stroke-width: 1.7; }
+    .box.siem { stroke: #b45309; stroke-width: 1.7; }
+    .box.hot { fill: #fef2f2; stroke: #b91c1c; stroke-width: 1.5; }
+    .zl { font-family: 'JetBrains Mono', Consolas, monospace; font-size: 11px; letter-spacing: 1.4px; text-transform: uppercase; fill: #5f646d; }
+    .n { font-family: Inter, system-ui, sans-serif; font-size: 15px; font-weight: 600; fill: #16181d; }
+    .n2 { font-family: Inter, system-ui, sans-serif; font-size: 13px; font-weight: 600; fill: #16181d; }
+    .s { font-family: Inter, system-ui, sans-serif; font-size: 12.5px; fill: #4a4f58; }
+    .m { font-family: 'JetBrains Mono', Consolas, monospace; font-size: 11.5px; fill: #4a4f58; }
+    .w { fill: none; stroke: #6b7280; stroke-width: 1.8; }
+    .wl { font-family: Inter, system-ui, sans-serif; font-size: 12px; fill: #16181d; }
+  </style>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" fill="#6b7280"/></marker></defs>
+  <rect class="bg" width="680" height="660" />
+
+  <rect class="zone" x="20" y="20" width="640" height="150" rx="14" />
+  <text class="zl" x="40" y="46" fill="#0f766e">VAULT01 · 192.168.50.5</text>
+  <rect class="box vault" x="40" y="60" width="330" height="94" rx="10" />
+  <text class="n" x="58" y="84">Vault audit log</text>
+  <text class="s" x="58" y="104">One line per request, one per response</text>
+  <text class="s" x="58" y="122">Secrets replaced by fingerprints</text>
+  <text class="m" x="58" y="142">/var/log/vault/audit.log</text>
+  <path class="w" d="M370 107 H398" marker-end="url(#a)" />
+  <rect class="box" x="404" y="60" width="236" height="94" rx="10" />
+  <text class="n" x="422" y="84">Wazuh agent 007</text>
+  <text class="s" x="422" y="104">Reads every line and</text>
+  <text class="s" x="422" y="122">sends it to the SIEM</text>
+  <text class="m" x="422" y="142">agent group: vault</text>
+
+  <path class="w" d="M522 154 V196" marker-end="url(#a)" />
+  <text class="wl" x="534" y="181">every line</text>
+
+  <rect class="zone" x="20" y="202" width="640" height="438" rx="14" />
+  <text class="zl" x="40" y="228" fill="#b45309">SIEM01 · Wazuh</text>
+
+  <rect class="box siem" x="40" y="242" width="600" height="56" rx="10" />
+  <text class="n2" x="58" y="264">100500 · silent base rule</text>
+  <text class="s" x="58" y="284">Claims every Vault line. Every other rule starts from it.</text>
+
+  <path class="w" d="M180 298 V320" marker-end="url(#a)" />
+  <path class="w" d="M500 298 V320" marker-end="url(#a)" />
+
+  <rect class="box" x="40" y="326" width="280" height="58" rx="10" />
+  <text class="n2" x="58" y="348">100501 · failed sign-in · 5</text>
+  <text class="s" x="58" y="368">Wrong username or wrong password</text>
+  <rect class="box" x="360" y="326" width="280" height="58" rx="10" />
+  <text class="n2" x="378" y="348">100506 · sign-in succeeded · 3</text>
+  <text class="s" x="378" y="368">A token was issued</text>
+
+  <path class="w" d="M180 384 V406" marker-end="url(#a)" />
+  <path class="w" d="M500 384 V406" marker-end="url(#a)" />
+  <path class="w" d="M320 360 C 350 360, 350 430, 362 430" marker-end="url(#a)" />
+  <text class="wl" x="282" y="404" text-anchor="end">counted</text>
+
+  <rect class="box" x="40" y="412" width="280" height="58" rx="10" />
+  <text class="n2" x="58" y="434">100502 · password guessing · 10</text>
+  <text class="s" x="58" y="454">5 failures in 2 minutes, one address</text>
+  <rect class="box hot" x="360" y="412" width="280" height="58" rx="10" />
+  <text class="n2" x="378" y="434">100507 · success after failures · 12</text>
+  <text class="s" x="378" y="454">3 failures in 5 minutes, then a success</text>
+
+  <text class="m" x="40" y="494">also: 100503/100505 bad tokens · 100508 locked account</text>
+
+  <path class="w" d="M340 504 V526" marker-end="url(#a)" />
+
+  <rect class="box siem" x="40" y="532" width="600" height="92" rx="10" />
+  <text class="n" x="58" y="556">Dashboard: Vault - Identity activity</text>
+  <text class="s" x="58" y="578">Four tiles: successful, failed, success after failures, locked account</text>
+  <text class="s" x="58" y="596">The last two are green at 0 and red at 1 or more</text>
+  <text class="m" x="58" y="614">table: every alert in rule group vault, last 24 hours</text>
+</svg>

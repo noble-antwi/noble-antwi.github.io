@@ -76,4 +76,4 @@ Figure 12.3 is a failed login raised by rule 100501, and Figure 12.4 is the made
 - **Write the rule from the log, not the screen.** The login page says "invalid username or password". The audit log says "invalid credentials". My first rule used the page's words and would never have fired.
 - **A level 0 rule cannot be counted.** Wazuh drops a level 0 match before it reaches the memory that counting rules read, so the quiet rule is level 1: below the alert threshold, but remembered.
 
-The full story is in the lab note [What Wazuh Hears When Vault Says No](/lab-notes/2026/11/09/what-wazuh-hears-when-vault-says-no.html). The first short-lived credentials follow.
+The full story is in the lab note [What Wazuh Hears When Vault Says No](/lab-notes/2026/11/09/what-wazuh-hears-when-vault-says-no.html). When I tested those rules properly in December, a wrong username slipped past them. How I found it, fixed it and put the alerts on a dashboard is in [The Wrong Username Nobody Saw](/lab-notes/2026/12/30/the-wrong-username-nobody-saw.html). The first short-lived credentials follow.
